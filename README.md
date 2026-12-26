@@ -1,5 +1,10 @@
 # ตัวช่วยตั้งค่าค้นหาเทรด PoE2 (poe2-search-helper)
 
+> **สร้างลิงก์ค้นหาบนเว็บเทรดเท่านั้น ไม่เล่นแทน ไม่ซื้อขายแทน ไม่แตะตัวเกม**
+> Only builds trade-site search links. It doesn't play, buy or sell for you, or touch the game.
+>
+> This product isn't affiliated with or endorsed by Grinding Gear Games in any way. (ไม่เกี่ยวข้องและไม่ได้รับการรับรองจาก Grinding Gear Games)
+
 เวอร์ชันปัจจุบัน: ดู `version` ใน `package.json` · ประวัติ: `CHANGELOG.md` · คู่มือแยกส่วน: `docs/`
 
 หน้าเว็บหน้าเดียวสำหรับมือถือ พิมพ์ว่าอยากได้ไอเทมแบบไหน (ไทย อังกฤษ คำย่อ หรือวางข้อความไอเทมที่ก๊อปจากเกม)
@@ -118,6 +123,5 @@ dist/                  หน้าเว็บที่ build แล้ว (ไ
 - คำไทยในเกม: [poe2db.tw/th](https://poe2db.tw/th/Resistances)
 - วิธีใช้ผลรวมถ่วงน้ำหนักและสเตตัสที่ควรหาในแต่ละช่อง: ดู `docs/research.md`
 
-## ลิขสิทธิ์และข้อความแจ้ง
-This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+## ลิขสิทธิ์
 ข้อมูลเกมเป็นของ Grinding Gear Games ส่วนที่มาของไฟล์ข้อมูลและสัญญาอนุญาตอยู่ใน [NOTICE.md](NOTICE.md)
