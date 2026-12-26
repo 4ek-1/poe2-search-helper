@@ -32,3 +32,8 @@
 - Why: เจ้าของอยากได้ลิงก์ที่ไม่มีชื่อบัญชีต่อท้าย
 - Checked: `npm run check` ผ่าน 244 ข้อ · เรียก `_worker.js` ที่ build แล้ว: ไม่มีรหัส 503, รหัสผิด 401, รหัสถูก 204
 - Next: สร้างโปรเจกต์ Pages แล้วเช็กเว็บจริง · เจ้าของตั้ง `OWNER_CODE`
+
+## [2026-12-26] cleanup | ลบ Worker ตัวเก่า
+- By: Claude
+- Did: เว็บเหลือบน Cloudflare Pages ที่เดียว ลบ Worker เดิมตามที่เจ้าของสั่ง (D1 `poe2-search-log` ยังอยู่) · ตัด `export default` ใน `worker.ts` ที่มีไว้ให้ Worker เดิม
+- Next: เจ้าของตั้ง `OWNER_CODE` ลองค้น และกดรับ

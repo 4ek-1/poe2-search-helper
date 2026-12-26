@@ -91,5 +91,3 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   if (check) return reply(204);
   try { return await save(req, env); } catch { return reply(500); }
 }
-
-export default { fetch: handle };
