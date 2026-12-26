@@ -4,6 +4,7 @@
  * in `searchlog/<id>`, which the publish rules lock to the owner (read and write), so nobody
  * else's searches are stored and nobody else can read these. Without the database (preview in a
  * plain browser, signed out, not the owner) every call does nothing and the page works as before.
+ * The website has no artifact database: ui/owner.ts hands in one backed by its Worker (web/).
  * See docs/search-log.md for how to read and clear it.
  */
 
@@ -33,7 +34,7 @@ export interface LogEntry {
 }
 
 interface Ref { set(data: Record<string, unknown>): Promise<void> }
-interface Db { collection(path: string): { doc(): Ref } }
+export interface Db { collection(path: string): { doc(): Ref } }
 interface User { isOwner(): Promise<boolean> }
 
 let db: Db | null = null;
@@ -57,6 +58,9 @@ export async function initLog(use: (cap: string) => Promise<unknown>): Promise<b
   } catch { db = null; }
   return !!db;
 }
+
+/** The website's database, once the owner's code is accepted; null turns the log off. */
+export function useDb(next: Db | null): void { db = next; }
 
 /** One write at a time, and a failed write never touches the page. */
 function write(entry: { ref: Ref; data: LogEntry }): void {

@@ -152,13 +152,19 @@
 </select>
 <p class="note hidden" id="logline">หน้านี้จดคำที่คุณพิมพ์ ฟิลเตอร์ที่ได้ และคำตอบว่าเจอไหม ไว้พัฒนาต่อ เก็บเฉพาะของเจ้าของหน้า</p>
 </div>
-<div class="card">
+<div class="card" id="readercard">
 <h3><svg class="ico"><use href="#i-quick"/></svg>ใครอ่านคำค้น</h3>
 <div class="seg two" id="reader" role="radiogroup" aria-label="ใครอ่านคำค้น">
 <button type="button" role="radio" data-reader="bot">บอท (Claude)</button>
 <button type="button" role="radio" data-reader="script">สคริปต์ (ออฟไลน์)</button>
 </div>
 <p class="note" id="readernote"></p>
+</div>
+<div class="card hidden" id="ownercard">
+<h3><svg class="ico"><use href="#i-clock"/></svg>บันทึกการค้นหา (เฉพาะเจ้าของ)</h3>
+<div id="ownerform"><label for="ownercode">รหัสเจ้าของ</label><input id="ownercode" type="password" autocomplete="current-password"><button type="button" id="ownersave" class="wide">เปิดการจดในเครื่องนี้</button></div>
+<button type="button" id="owneroff" class="wide hidden">ปิดการจดในเครื่องนี้</button>
+<p class="note" id="ownernote" role="status"></p>
 </div>
 <div class="card">
 <h3><svg class="ico"><use href="#i-open"/></svg>ลิงก์ค้นหา</h3>
@@ -167,6 +173,12 @@
 <p class="note">ลิงก์เปิดหน้าค้นหาของ pathofexile.com/trade2 แล้วแสดงผลทันที เรียงราคาถูกสุดก่อน ถ้าเว็บแจ้งว่าค้นหาไม่ได้ ให้ลองลดจำนวนสเตตัสหรือเปลี่ยนชนิดม็อด รายการสเตตัสอัปเดตล่าสุดเดือนธันวาคม 2026</p>
 </div>
 </section>
+
+<footer class="legal">
+<p>สร้างลิงก์ค้นหาบนเว็บเทรดเท่านั้น ไม่เล่นแทน ไม่ซื้อขายแทน ไม่แตะตัวเกม</p>
+<p lang="en">Only builds trade-site search links. It doesn't play, buy or sell for you, or touch the game.</p>
+<p lang="en">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
+</footer>
 
 </main>
 

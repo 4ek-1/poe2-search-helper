@@ -11,7 +11,7 @@ import { $ } from './dom';
 
 let sample: SampleFn | null = null;
 /** 'wait' until the host says whether the page may ask Claude. */
-let host: 'wait' | 'yes' | 'no' = 'wait';
+let host: 'wait' | 'yes' | 'no' | 'web' = 'wait';
 let redraw: () => void = () => {};
 
 /** Called when the host answers, and again if Claude turns out to be refused for this view. */
@@ -21,12 +21,18 @@ export function setSample(fn: SampleFn | null): void {
   redraw();
 }
 
+/** On the website there is no bot: the script reads, and nothing says the bot is missing. */
+export function scriptOnly(): void {
+  sample = null;
+  host = 'web';
+}
+
 /** The bot to use for this search; null = the script reads it. */
 export const bot = (): SampleFn | null => (st.reader === 'bot' ? sample : null);
 
 /** The person chose the bot but it cannot be asked: the words to say so. '' otherwise. */
 export function noBot(): string {
-  if (st.reader !== 'bot' || sample) return '';
+  if (st.reader !== 'bot' || sample || host === 'web') return '';
   return host === 'wait' ? 'บอทยังไม่พร้อม' : 'หน้านี้เรียกบอทไม่ได้';
 }
 

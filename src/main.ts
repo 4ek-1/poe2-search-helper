@@ -8,6 +8,7 @@
  *   filters – ui/settings (category, rarity, price, ilvl) + ui/filters (trade/filterDefs)
  *   set     – ui/settings (league, seller) + ui/reader (bot or script reads the words) + link text and JSON
  *   result  – ui/feedback: "did you find it?" and the owner's search log (log.ts)
+ *   website – no artifact host: the bot choice is hidden, ui/owner turns the log on (web/)
  *   bottom  – ui/output: open button and copy; ui/reset: clear-all button with undo; link built by trade/query; ui/keyboard hides it while the phone keyboard is up
  */
 import type { SampleFn } from './parse/claudeParser';
@@ -19,7 +20,8 @@ import { $, $in, esc, setStatus } from './ui/dom';
 import { initCopy, onOutput, renderOutput } from './ui/output';
 import { initSummary, renderSummary } from './ui/summary';
 import { initTabs } from './ui/tabs';
-import { initReader, setSample } from './ui/reader';
+import { initReader, scriptOnly, setSample } from './ui/reader';
+import { initOwner } from './ui/owner';
 import { initRequest } from './ui/request';
 import { initFilters, renderFilters } from './ui/filters';
 import { initGroups, renderGroups } from './ui/groups';
@@ -77,7 +79,7 @@ const h = hot();
 if (h?.ready) h.ready(start); else start(h?.data ?? {});
 
 const use = window.claude?.use;
-if (!use) setSample(null);
+if (!use) { scriptOnly(); $('readercard').classList.add('hidden'); initOwner(); } // the website
 else use('sample')
   .then((s) => setSample(s ? (s as SampleFn) : null))
   .catch(() => setSample(null)); // the page can't ask Claude; the script reads

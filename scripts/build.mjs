@@ -8,6 +8,12 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const watch = process.argv.includes('--watch');
 
+const HEADERS = `/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+`;
+
 async function writePage(js) {
   const page = await readFile(join(root, 'src/page.html'), 'utf8');
   // base layout + the game-style theme layer (src/theme.css overrides colours, type, frames)
@@ -21,6 +27,8 @@ async function writePage(js) {
   await copyFile(join(root, 'data/stats.json'), join(root, 'dist/stats.json'));
   await copyFile(join(root, 'data/items.json'), join(root, 'dist/items.json'));
   await copyFile(join(root, 'data/mods.json'), join(root, 'dist/mods.json'));
+  // response headers for the website (Cloudflare reads this file; other hosts ignore it)
+  await writeFile(join(root, 'dist/_headers'), HEADERS);
   console.log(`dist/index.html ${(html.length / 1024).toFixed(1)} KB`);
 }
 

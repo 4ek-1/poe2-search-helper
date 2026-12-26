@@ -34,6 +34,9 @@ dependencies; built into `dist/` (one HTML file + three JSON data files). **Othe
 - **ตั้งค่า (เฟือง):** ลีก ผู้ขาย ใครอ่านคำค้น (บอทหรือสคริปต์) ดูลิงก์และ JSON
 - **บันทึกการค้นหา (เฉพาะเจ้าของหน้า):** คำที่พิมพ์ ฟิลเตอร์ที่ได้ และ "เจอไหม" เก็บในฐานข้อมูลของ artifact → `docs/search-log.md`
 
+## เว็บของตัวเอง
+รันบน Cloudflare Workers ได้ (`wrangler.jsonc`): วิธีตั้ง การจดบันทึก และข้อควรระวังอยู่ใน [docs/web.md](docs/web.md)
+
 ## เริ่มใช้ (สำหรับคนพัฒนาต่อ)
 
 ต้องมี Node.js 22 ขึ้นไป (Python 3 เฉพาะตอนสร้างข้อมูลใหม่)
@@ -76,7 +79,8 @@ src/
     paste.ts           รวมไอเทมที่วาง + คำที่พิมพ์ต่อท้าย
     claudeParser.ts    ให้ Claude อ่านคำขอ (เมื่อหน้าได้รับอนุญาต)
     apply.ts           ใส่ผลที่แปลงได้ลงสถานะ
-  log.ts               บันทึกการค้นหาของเจ้าของหน้า (db ของ artifact)
+  log.ts               บันทึกการค้นหาของเจ้าของหน้า (db ของ artifact หรือของเว็บ)
+  web/                 เว็บของตัวเอง: Worker, ตาราง D1, ตัวส่งบันทึก → docs/web.md
   trade/
     query.ts           JSON ค้นหาและลิงก์ trade2
     filterDefs.ts      ฟิลเตอร์อื่นพร้อมชื่อไทย
