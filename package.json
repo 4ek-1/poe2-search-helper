@@ -1,0 +1,20 @@
+{
+  "name": "poe2-search-helper",
+  "private": true,
+  "version": "2.7.0",
+  "description": "PoE2 trade search helper page (Thai/English → trade2 link)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+    "test": "node scripts/test.mjs",
+    "check": "npm run typecheck && npm test && npm run build",
+    "release": "node scripts/release.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.2"
+  }
+}

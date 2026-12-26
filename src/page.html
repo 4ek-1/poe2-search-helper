@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ตัวช่วยตั้งค่าค้นหาเทรด PoE2</title>
+<meta name="claude:search" content="A Path of Exile 2 trade search builder made for phones. Type what you want in Thai or English in one box, press the lightning search button, and get a link that opens the official PoE2 trade site with those filters set. The quick tab opens on a menu of big choices (type a search or paste an item from the game, start from a gear slot, presets, examples and recent searches); each opens its own view with a back button. Icon tabs at the bottom open stat groups, item filters and settings such as league. Dark, gold-accented fantasy styling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Noto+Serif+Thai:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
+<style>
+/* @STYLES */
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-quick" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.2 21 21"/><path d="M11.2 5.6 7.8 10.6h2.8l-1 3.8 3.4-5h-2.8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8.2V19l-4 2v-7.8z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></symbol>
+<symbol id="i-slot" viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4.4 3.4 7.4 8 8 4.6-.6 8-3.6 8-8V7z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h1M11 10h1M15 10h2M7 14h10"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-item" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap topin">
+<svg class="ico logo"><use href="#i-quick"/></svg>
+<div class="ttl">PoE2 Trade<small>ค้นหาด่วน</small></div>
+<button class="lgbtn" id="lgbtn" data-goto="set" aria-label="เปลี่ยนลีก"><svg class="ico"><use href="#i-gear"/></svg><span id="lgname"></span></button>
+</div></header>
+<div class="undo hidden" id="undo" role="status"><span id="undomsg">ล้างแล้ว</span><button id="undobtn">ย้อนคืน <b id="undocnt">5</b></button><i class="undobar" id="undobar"></i></div>
+
+<main class="wrap">
+
+<section class="pane" id="p-quick" data-pane="quick">
+<div id="qmenu">
+<h2 class="qh">ค้นหาด้วยวิธีไหนดี</h2>
+<div class="modes">
+<button class="mode wide r-rare" data-qmode="type"><svg class="ico"><use href="#i-type"/></svg><b>พิมพ์หรือวางไอเทม</b><span>พิมพ์ไทยหรืออังกฤษ หรือวางไอเทมที่ก๊อปจากเกม (Ctrl+C)</span></button>
+<button class="mode wide r-unique" data-qmode="kit"><svg class="ico"><use href="#i-slot"/></svg><b>เริ่มจากช่องไอเทม</b><span>เลือกสไตล์บิลด์ แล้วกดช่อง</span></button>
+<button class="mode wide r-magic" data-qmode="preset"><svg class="ico"><use href="#i-stats"/></svg><b>ชุดสำเร็จรูป</b><span>ต้านทาน ชีวิต ความเร็ว ฯลฯ</span></button>
+<button class="mode wide r-normal" data-qmode="more"><svg class="ico"><use href="#i-clock"/></svg><b>ตัวอย่างและล่าสุด</b><span>กดแล้วค้นหาทันที</span></button>
+</div>
+</div>
+<div id="qmode" class="hidden">
+<div class="backbar"><button class="back" id="qback" aria-label="กลับไปเลือกวิธีค้นหา"><svg class="ico"><use href="#i-back"/></svg>กลับ</button><b id="qtitle"></b></div>
+<div class="qpanel" data-qp="type">
+<div class="hero">
+<label for="req" class="big">อยากได้ไอเทมแบบไหน</label>
+<textarea id="req" rows="3" placeholder="เช่น แหวน ชีวิต 60 ต้านธาตุรวม 70 ไม่เกิน 5 ex&#10;หรือกดปุ่มวาง เพื่อวางไอเทมที่ก๊อปจากเกม"></textarea>
+<div class="qbtns">
+<button class="primary search" id="parse"><svg class="ico"><use href="#i-quick"/></svg>ค้นหา</button>
+<button class="ghost pastebtn" id="paste" title="วางไอเทมที่ก๊อปจากเกม"><svg class="ico"><use href="#i-paste"/></svg>วาง</button>
+<button class="ghost iconbtn2" id="clear" aria-label="ล้าง" title="ล้าง"><svg class="ico"><use href="#i-x"/></svg></button>
+</div>
+<p class="note pastenote">ก๊อปไอเทมในเกมด้วย Ctrl+C แล้วกด <b>วาง</b> หน้าจะค้นหาให้เลย ถ้าวางไม่ได้ ให้กดค้างในช่องแล้วเลือก "วาง"</p>
+</div>
+</div>
+<div class="res">
+<div class="status" id="st" role="status"></div>
+<div class="sum" id="sum"></div>
+<div class="fb hidden" id="fb">
+<div class="fbrow" id="fbask"><span>เจอของที่ต้องการไหม</span><button type="button" data-fb="yes">เจอ</button><button type="button" data-fb="no">ไม่เจอ</button></div>
+<p class="note hidden" id="fbdone" role="status"></p>
+<div class="fbrow hidden" id="fbmore"><input id="fbtext" maxlength="500" autocomplete="off" aria-label="ไม่เจอเพราะอะไร" placeholder="ติดตรงไหน (ไม่บังคับ)"><button type="button" id="fbsend">ส่ง</button></div>
+</div>
+</div>
+<div class="qpanel" data-qp="kit">
+<div class="kit card">
+<div class="seg" id="styles" role="radiogroup" aria-label="สไตล์บิลด์"></div>
+<p class="note kitnote" id="stylenote"></p>
+<div class="chips slots" id="slots"></div>
+</div>
+</div>
+<div class="qpanel" data-qp="preset">
+<div class="card"><p class="note kitnote">กดแล้วเพิ่มเป็นกลุ่มสเตตัสใหม่ ต่อจากที่มีอยู่ แก้ตัวเลขได้ที่แท็บสเตตัส</p><div class="chips" id="presets"></div></div>
+</div>
+<div class="qpanel" data-qp="more">
+<div class="card" id="recentbox"><h3><svg class="ico"><use href="#i-clock"/></svg>ค้นหาล่าสุด</h3><div class="chips" id="recent"></div></div>
+<div class="card"><h3><svg class="ico"><use href="#i-quick"/></svg>ตัวอย่างคำค้น</h3><div class="chips" id="ex"></div></div>
+<details class="help card"><summary>เคล็ดลับการพิมพ์</summary><p class="note">พิมพ์ <b>คุ้มสุด</b> เพื่อหาผลรวมที่ดีที่สุด หรือใส่ <b>อันดับ 1 2 3</b> ให้สเตตัสที่สำคัญกว่าได้น้ำหนักมากกว่า พิมพ์ไทยหรืออังกฤษก็ได้ ตัวย่ออย่าง ms, res, life ก็เข้าใจ</p></details>
+</div>
+</div>
+</section>
+
+<section class="pane hidden" id="p-stats" data-pane="stats">
+<div class="phead"><svg class="ico"><use href="#i-stats"/></svg><div><h2>สเตตัส</h2><p class="lead">เพิ่มหรือแก้สเตตัสทีละตัว หรือเลือกจาก<button class="linkbtn" data-qmode="preset">ชุดสำเร็จรูป</button></p></div></div>
+<div class="ac card addcard">
+<label for="q" class="big"><svg class="ico"><use href="#i-search"/></svg>เพิ่มสเตตัส</label>
+<input id="q" autocomplete="off" placeholder="ค้นไทยหรืออังกฤษ เช่น ชีวิต, movement speed">
+<span id="actg" class="actg"></span>
+<div class="sug" id="sug" role="listbox"></div>
+</div>
+<div class="groups" id="groups"></div>
+<button id="addgrp" class="dashed wide"><svg class="ico"><use href="#i-plus"/></svg>เพิ่มกลุ่มเงื่อนไข</button>
+<details class="help card"><summary>วิธีใช้กลุ่มสเตตัส</summary><p class="note">ในแต่ละแถว ช่องแรกคือค่าต่ำสุด ช่องถัดไปคือค่าสูงสุด เว้นว่างได้ ตัวเลือกใต้ชื่อสเตตัสคือชนิดม็อด เช่น pseudo (รวมทุกแหล่ง) หรือ explicit (ม็อดปกติ) กลุ่มแบบผลรวมจะมีช่องน้ำหนักเพิ่ม ไอเทมต้องผ่านทุกกลุ่มที่เปิดอยู่ ถ้าอยากเรียงผลตามผลรวม บนเว็บเทรดให้กดคำว่า Sum ใต้ไอเทมชิ้นไหนก็ได้</p></details>
+</section>
+
+<section class="pane hidden" id="p-filters" data-pane="filters">
+<div class="phead"><svg class="ico"><use href="#i-filter"/></svg><div><h2>ฟิลเตอร์</h2><p class="lead">กรองชนิดไอเทม ราคา และค่าอื่นๆ เว้นว่างได้ทุกช่อง</p></div></div>
+<div class="card">
+<h3><svg class="ico"><use href="#i-item"/></svg>ไอเทม</h3>
+<div class="grid2">
+<div class="full"><label for="iname">ชื่อไอเทมยูนิค</label><input id="iname" list="dl-uniq" autocomplete="off" placeholder="เช่น Kaom's Heart"></div>
+<div class="full"><label for="itype">ชนิดไอเทม / เคอเรนซี / เจม</label><input id="itype" list="dl-type" autocomplete="off" placeholder="เช่น Sapphire Ring"></div>
+<datalist id="dl-uniq"></datalist><datalist id="dl-type"></datalist>
+<div><label for="cat">ประเภทไอเทม</label><select id="cat"></select></div>
+<div><label for="rarity">ความหายาก</label><select id="rarity">
+<option value="">ทั้งหมด</option><option value="rare">Rare</option><option value="unique">Unique</option><option value="uniquefoil">Unique แบบฟอยล์</option><option value="magic">Magic</option><option value="normal">Normal</option><option value="nonunique">ไม่เอา Unique</option>
+</select></div>
+<div class="full"><label for="ilvl">Item level ขั้นต่ำ</label><input id="ilvl" type="number" min="0" inputmode="numeric"></div>
+</div>
+</div>
+<div class="card">
+<h3><svg class="ico"><use href="#i-coin"/></svg>ราคา</h3>
+<div class="grid2">
+<div><label for="pmin">ตั้งแต่</label><input id="pmin" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label for="pmax">ไม่เกิน</label><input id="pmax" type="number" min="0" step="any" inputmode="decimal"></div>
+<div class="full"><label for="cur">ราคาเป็น</label><select id="cur">
+<option value="">เทียบ Exalted</option><option value="exalted">Exalted</option><option value="divine">Divine</option><option value="chaos">Chaos</option><option value="exalted_divine">Exalted หรือ Divine</option><option value="regal">Regal</option><option value="vaal">Vaal</option><option value="alch">Alchemy</option><option value="annul">Annulment</option><option value="aug">Augmentation</option><option value="transmute">Transmutation</option><option value="mirror">Mirror</option>
+</select></div>
+</div>
+</div>
+<h3 class="subh">ฟิลเตอร์เพิ่มเติม <small>กดหัวข้อเพื่อเปิด</small></h3>
+<div class="filters" id="filters"></div>
+<button id="fclear" class="dashed wide"><svg class="ico"><use href="#i-x"/></svg>ล้างฟิลเตอร์เพิ่มเติม</button>
+</section>
+
+<section class="pane hidden" id="p-set" data-pane="set">
+<div class="phead"><svg class="ico"><use href="#i-gear"/></svg><div><h2>ตั้งค่า</h2><p class="lead">จำไว้ในเครื่องนี้</p></div></div>
+<div class="card">
+<h3><svg class="ico"><use href="#i-globe"/></svg>ลีกและผู้ขาย</h3>
+<label for="league">ลีก</label><select id="league"></select>
+<div id="lgc" class="hidden" style="margin-top:12px"><label for="lgcustom">ชื่อลีกอื่น (พิมพ์ตามเว็บเทรด)</label><input id="lgcustom" placeholder="เช่น ชื่อลีกส่วนตัว"></div>
+<label for="status" style="margin-top:12px">ผู้ขาย</label><select id="status">
+<option value="available">ซื้อทันที + ออนไลน์</option>
+<option value="securable">ซื้อทันทีเท่านั้น</option>
+<option value="onlineleague">ผู้ขายออนไลน์ในลีกนี้</option>
+<option value="online">ผู้ขายออนไลน์ (เทรดกับคน)</option>
+<option value="any">ผู้ขายทั้งหมด</option>
+</select>
+<p class="note hidden" id="logline">หน้านี้จดคำที่คุณพิมพ์ ฟิลเตอร์ที่ได้ และคำตอบว่าเจอไหม ไว้พัฒนาต่อ เก็บเฉพาะของเจ้าของหน้า</p>
+</div>
+<div class="card">
+<h3><svg class="ico"><use href="#i-quick"/></svg>ใครอ่านคำค้น</h3>
+<div class="seg two" id="reader" role="radiogroup" aria-label="ใครอ่านคำค้น">
+<button type="button" role="radio" data-reader="bot">บอท (Claude)</button>
+<button type="button" role="radio" data-reader="script">สคริปต์ (ออฟไลน์)</button>
+</div>
+<p class="note" id="readernote"></p>
+</div>
+<div class="card">
+<h3><svg class="ico"><use href="#i-open"/></svg>ลิงก์ค้นหา</h3>
+<div class="out" id="url"></div>
+<details><summary>ดู JSON ที่ส่งไปเว็บเทรด</summary><pre id="json"></pre></details>
+<p class="note">ลิงก์เปิดหน้าค้นหาของ pathofexile.com/trade2 แล้วแสดงผลทันที เรียงราคาถูกสุดก่อน ถ้าเว็บแจ้งว่าค้นหาไม่ได้ ให้ลองลดจำนวนสเตตัสหรือเปลี่ยนชนิดม็อด รายการสเตตัสอัปเดตล่าสุดเดือนธันวาคม 2026</p>
+</div>
+</section>
+
+</main>
+
+<div class="dock">
+<div class="wrap">
+<div class="gobar">
+<a class="btn primary go" id="go" href="#" target="_blank" rel="noopener"><svg class="ico"><use href="#i-open"/></svg><span id="golbl">เปิดเว็บเทรด</span></a>
+<button class="iconbtn" id="copy" aria-label="คัดลอกลิงก์" title="คัดลอกลิงก์"><svg class="ico"><use href="#i-copy"/></svg></button>
+<button class="iconbtn resetbtn" id="reset" aria-label="ล้างเงื่อนไขทั้งหมด" title="ล้างเงื่อนไขทั้งหมด"><svg class="ico"><use href="#i-reset"/></svg><span>ล้าง</span></button>
+</div>
+<div class="toast" id="cst" role="status"></div>
+</div>
+<nav class="tabs" aria-label="เมนู">
+<button data-tab="quick" class="on" aria-label="ค้นหาด่วน"><svg class="ico"><use href="#i-quick"/></svg><span>ค้นหาด่วน</span></button>
+<button data-tab="stats" aria-label="สเตตัส"><svg class="ico"><use href="#i-stats"/></svg><span>สเตตัส</span><b class="badge" id="b-stats"></b></button>
+<button data-tab="filters" aria-label="ฟิลเตอร์"><svg class="ico"><use href="#i-filter"/></svg><span>ฟิลเตอร์</span><b class="badge" id="b-filters"></b></button>
+<button data-tab="set" aria-label="ตั้งค่า"><svg class="ico"><use href="#i-gear"/></svg><span>ตั้งค่า</span></button>
+</nav>
+</div>
+
+<script>
+/* @APP */
+</script>
+</body>
+</html>

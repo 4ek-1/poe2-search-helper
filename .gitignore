@@ -1,0 +1,10 @@
+node_modules/
+.test-out/
+releases/
+dist/
+*.zip
+.env
+.env.*
+.dev.vars
+.wrangler/
+.task-notes/
