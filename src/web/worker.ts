@@ -1,5 +1,5 @@
 /**
- * Cloudflare Worker behind the website: it serves the built page (static assets) and stores the
+ * Cloudflare Worker behind the website (bundled for Pages by pages.ts): it serves the built page and stores the
  * owner's search log in D1. Reading a log is done with the owner's own Cloudflare tools, so there
  * is no endpoint that returns entries. See docs/web.md.
  *

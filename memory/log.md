@@ -25,3 +25,10 @@
 - Why: เจ้าของตกลงแผนเว็บของตัวเอง
 - Checked: `npm run check` ผ่าน 244 ข้อ · สร้างตารางใน D1 แล้ว · ยังไม่ได้ build/deploy บน Cloudflare และยังไม่ได้ดูหน้าบนจอ
 - Next: เจ้าของเชื่อมรีโปกับ Cloudflare และตั้ง `OWNER_CODE` แล้วลองลิงก์และกดรับ
+
+## [2026-12-26] build | ย้ายเว็บไป Cloudflare Pages
+- By: Claude
+- Did: `wrangler.jsonc` แบบ Pages · build ออก `dist/_worker.js` + `dist/_routes.json` (`src/web/pages.ts`) · แก้ `docs/web.md`
+- Why: เจ้าของอยากได้ลิงก์ที่ไม่มีชื่อบัญชีต่อท้าย
+- Checked: `npm run check` ผ่าน 244 ข้อ · เรียก `_worker.js` ที่ build แล้ว: ไม่มีรหัส 503, รหัสผิด 401, รหัสถูก 204
+- Next: สร้างโปรเจกต์ Pages แล้วเช็กเว็บจริง · เจ้าของตั้ง `OWNER_CODE`

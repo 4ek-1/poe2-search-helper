@@ -1,10 +1,9 @@
-// The website on Cloudflare Workers: built page from dist/ plus the owner's search log (docs/web.md).
+// The website on Cloudflare Pages: the built page in dist/ plus the owner's search log (docs/web.md).
 // The owner code is NOT here: set OWNER_CODE as a secret in the Cloudflare dashboard.
 {
   "name": "poe2-search-helper",
-  "main": "src/web/worker.ts",
+  "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "binding": "ASSETS" },
   "d1_databases": [
     { "binding": "DB", "database_name": "poe2-search-log", "database_id": "2c8b67d0-8b1a-4616-9894-c10677f08bd2" }
   ]

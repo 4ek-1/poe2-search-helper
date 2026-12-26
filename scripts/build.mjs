@@ -29,6 +29,17 @@ async function writePage(js) {
   await copyFile(join(root, 'data/mods.json'), join(root, 'dist/mods.json'));
   // response headers for the website (Cloudflare reads this file; other hosts ignore it)
   await writeFile(join(root, 'dist/_headers'), HEADERS);
+  // Cloudflare Pages: the Worker (search log) runs for /api/* only; the rest is served as plain files.
+  await esbuild.build({
+    entryPoints: [join(root, 'src/web/pages.ts')],
+    bundle: true,
+    format: 'esm',
+    target: 'es2022',
+    charset: 'utf8',
+    outfile: join(root, 'dist/_worker.js'),
+    logLevel: 'warning',
+  });
+  await writeFile(join(root, 'dist/_routes.json'), JSON.stringify({ version: 1, include: ['/api/*'], exclude: [] }) + '\n');
   console.log(`dist/index.html ${(html.length / 1024).toFixed(1)} KB`);
 }
 

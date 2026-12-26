@@ -35,7 +35,7 @@ dependencies; built into `dist/` (one HTML file + three JSON data files). **Othe
 - **บันทึกการค้นหา (เฉพาะเจ้าของหน้า):** คำที่พิมพ์ ฟิลเตอร์ที่ได้ และ "เจอไหม" เก็บในฐานข้อมูลของ artifact → `docs/search-log.md`
 
 ## เว็บของตัวเอง
-รันบน Cloudflare Workers ได้ (`wrangler.jsonc`): วิธีตั้ง การจดบันทึก และข้อควรระวังอยู่ใน [docs/web.md](docs/web.md)
+รันบน Cloudflare Pages ได้ (`wrangler.jsonc`): วิธีตั้ง การจดบันทึก และข้อควรระวังอยู่ใน [docs/web.md](docs/web.md)
 
 ## เริ่มใช้ (สำหรับคนพัฒนาต่อ)
 
