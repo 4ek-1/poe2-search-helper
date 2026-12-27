@@ -8,6 +8,7 @@ import { slots, pathOf } from './art/icons.mjs';
 import { sceneSvg } from './art/scene.mjs';
 import { torchSvg } from './art/torch.mjs';
 import { emblemSvg } from './art/emblem.mjs';
+import { iconFiles } from './art/favicon.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const watch = process.argv.includes('--watch');
@@ -46,6 +47,8 @@ async function writePage(js) {
   await copyFile(join(root, 'data/stats.json'), join(root, 'dist/stats.json'));
   await copyFile(join(root, 'data/items.json'), join(root, 'dist/items.json'));
   await copyFile(join(root, 'data/mods.json'), join(root, 'dist/mods.json'));
+  // tab and home-screen icons, drawn from the header emblem
+  for (const [name, data] of Object.entries(iconFiles())) await writeFile(join(root, 'dist', name), data);
   // response headers for the website (Cloudflare reads this file; other hosts ignore it)
   await writeFile(join(root, 'dist/_headers'), HEADERS);
   // Cloudflare Pages: the Worker (search log) runs for /api/* only; the rest is served as plain files.

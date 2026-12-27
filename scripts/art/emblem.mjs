@@ -1,5 +1,5 @@
 // Own header emblem (not the game's logo): a bronze rune medallion holding an ember gem, 14x14.
-const ART = [
+export const ART = [
   '......KK......',
   '.....KLLK.....',
   '....KLLBBK....',
@@ -15,7 +15,7 @@ const ART = [
   '.....KBDK.....',
   '......KK......',
 ];
-const COLOR = { K: '#0a0706', L: '#e6bd6e', B: '#a5773c', D: '#6a4a26', s: '#2b2118', R: '#a5261c', O: '#f0701f', W: '#ffe9a8' };
+export const COLOR = { K: '#0a0706', L: '#e6bd6e', B: '#a5773c', D: '#6a4a26', s: '#2b2118', R: '#a5261c', O: '#f0701f', W: '#ffe9a8' };
 export function emblemSymbol(id) {
   if (ART.length !== 14 || ART.some((r) => r.length !== 14)) throw new Error('emblem must be 14x14');
   const paths = Object.entries(COLOR).map(([ch, fill]) => {
