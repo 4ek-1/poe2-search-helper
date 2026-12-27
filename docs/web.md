@@ -9,7 +9,7 @@
 | API บันทึกการค้นหา | `src/web/worker.ts` (ทางเข้าของ Pages: `src/web/pages.ts`) |
 | ตาราง D1 | `src/web/schema.sql` |
 | ฝั่งหน้าเว็บ: ส่งบันทึก / การ์ดใส่รหัส | `src/web/client.ts`, `src/ui/owner.ts` |
-| response headers (CSP ฯลฯ) | `scripts/build.mjs` → `dist/_headers` |
+| response headers (CSP ฯลฯ) · `font-src` มี `data:` เพราะฟอนต์พิกเซลอยู่ในตัวหน้า | `scripts/build.mjs` → `dist/_headers` |
 | Worker ของ Pages และเส้นทางที่เรียกมัน (`/api/*` เท่านั้น) | `scripts/build.mjs` → `dist/_worker.js`, `dist/_routes.json` |
 | เทสต์ | `tests/web.test.ts` |
 

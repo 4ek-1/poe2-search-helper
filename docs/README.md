@@ -14,7 +14,7 @@
 | [query.md](query.md) | รูปแบบลิงก์และ JSON ของเว็บเทรด, ข้อจำกัด | `src/trade/query.ts`, `src/trade/filterDefs.ts` |
 | [trade-site.md](trade-site.md) | ฟิลเตอร์แต่ละตัวบนเว็บเทรดจริงทำอะไร และผลการตรวจ (26 ธ.ค. 2026) | `src/trade/filterDefs.ts`, `src/config.ts` |
 | [search-log.md](search-log.md) | บันทึกการค้นหาของเจ้าของ: เก็บอะไร อ่านและล้างยังไง | `src/log.ts`, `src/ui/feedback.ts` |
-| [design.md](design.md) | หน้าตาสไตล์เกม กฎ anti-slop สี ฟอนต์ | `src/theme.css` |
+| [design.md](design.md) | ธีม 8 บิต กฎหน้าตา สี ฟอนต์ ภาพเคลื่อนไหว | `src/theme.css` |
 | [visual-check.md](visual-check.md) | ถ่ายภาพจอด้วย headless Chromium เช็คทีละหน้า | `scripts/visual/` |
 | [ui.md](ui.md) | หน้าเว็บ แท็บ สไตล์ การเพิ่มส่วนใหม่ | `src/page.html`, `src/styles.css`, `src/ui/*` |
 | [web.md](web.md) | เว็บของตัวเองบน Cloudflare: ตั้งค่า บันทึกการค้นหา ความปลอดภัย | `wrangler.jsonc`, `src/web/*`, `src/ui/owner.ts` |

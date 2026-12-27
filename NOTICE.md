@@ -31,3 +31,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Pixel font
+`src/assets/stone-pixel.woff` is a modified version of Chakra Petch, Copyright 2018 The Chakra Petch
+Project Authors, under the SIL Open Font License 1.1 (`src/assets/OFL.txt`).

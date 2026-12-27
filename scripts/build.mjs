@@ -4,21 +4,38 @@ import * as esbuild from 'esbuild';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { slots, pathOf } from './art/icons.mjs';
+import { sceneSvg } from './art/scene.mjs';
+import { torchSvg } from './art/torch.mjs';
+import { emblemSvg } from './art/emblem.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const watch = process.argv.includes('--watch');
 const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 
 const HEADERS = `/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
 `;
 
+// The 8-bit theme's own font and pictures, put inside the page as data: URIs.
+const uri = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+async function artCss() {
+  const font = (await readFile(join(root, 'src/assets/stone-pixel.woff'))).toString('base64');
+  const face = `/* Stone Pixel: modified from Chakra Petch, Copyright 2018 The Chakra Petch Project Authors, SIL Open Font License 1.1 */
+@font-face{font-family:"Stone Pixel";src:url(data:font/woff;base64,${font}) format("woff");font-display:swap}`;
+  const pictures = `:root{--scene:${uri(sceneSvg())};--torch-a:${uri(torchSvg())};--torch-b:${uri(torchSvg(true))};--emblem:${uri(emblemSvg())}}`;
+  const masks = Object.entries(slots).map(([id, a]) =>
+    `.slot[data-slot="${id}"]{--art:${uri(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'><path d='${pathOf(a)}'/></svg>`)}}`).join('\n');
+  return { face, pictures: `${pictures}\n${masks}` };
+}
+
 async function writePage(js) {
   const page = await readFile(join(root, 'src/page.html'), 'utf8');
-  // base layout + the game-style theme layer (src/theme.css overrides colours, type, frames)
-  const css = (await readFile(join(root, 'src/styles.css'), 'utf8')) + '\n' + (await readFile(join(root, 'src/theme.css'), 'utf8'));
+  // base layout + the 8-bit theme layer (src/theme.css overrides colours, type, frames) + its pictures
+  const { face, pictures } = await artCss();
+  const css = [face, await readFile(join(root, 'src/styles.css'), 'utf8'), await readFile(join(root, 'src/theme.css'), 'utf8'), pictures].join('\n');
   // Function replacers so "$" in the code is not treated as a pattern.
   const html = page
     .replace('<!-- @VERSION -->', () => version)

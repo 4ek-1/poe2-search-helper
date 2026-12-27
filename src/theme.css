@@ -1,206 +1,215 @@
 /* ==========================================================================
-   Exile theme (v2.4.2 preview). Loaded after styles.css; overrides colour,
-   type and frames, layout stays in styles.css.
-   Reference: the official PoE2 website as the user showed it on a phone
-   (docs/design.md). Black smoke ground, dark iron bars, thin gold-brown
-   frames, serif small caps in cream/gold, menu rows as rounded dark bezel
-   plates, the active one lit by a gold line from below, a parchment
-   "CONTINUE"-style plate with pointed ends for the main action.
-   Drawn with CSS only, no images from the site. Thai text set large.
+   8-bit "ruins of Wraeclast" theme (3.0.0). Loaded after styles.css; overrides
+   colour, type and frames, layout stays in styles.css. See docs/design.md.
+   Ancient PoE2 mood: warm black stone, bronze fittings, parchment, torch
+   light, item rarity colours. Square corners, 2px black edges, light from the
+   top left, hard drop shadows. All art is our own (scripts/art/*.mjs); no game
+   art or logos. Short labels use the pixel font; long text stays in Noto Sans Thai.
    ========================================================================== */
 :root{
-  --bg:#070707;--panel:#0c0c0c;--panel2:#141414;--well:#000;
-  --line:#2c2b29;--frame:#6f5c3b;--frame2:#a48a58;
-  --ink:#e4dccb;--mute:#a59d8d;--gold:#c9ad72;--gold2:#e3cd96;--cream:#efe4c8;
-  --normal:#c8c8c8;--magic:#8888ff;--rare:#ffff77;--unique:#af6025;--life:#a3271d;
-  --red:#cf5140;--glow:transparent;
-  --serif:"Alegreya SC","Noto Serif Thai",Georgia,serif;
-  --serif-th:"Noto Serif Thai","Alegreya SC",Georgia,serif;
-  /* gold light rising from the bottom edge: the site's active-row look */
-  --lit:radial-gradient(ellipse 65% 120% at 50% 100%,rgba(227,205,150,.30),rgba(227,205,150,0) 70%);
-  --bevel:linear-gradient(180deg,#1e1e1d,#0d0d0d 45%,#090909);
+  --bg:#0f0d0a;--panel:#1c1813;--panel2:#28231b;--well:#080706;
+  --line:#3b342a;--hi:#4a4132;--lo:#0b0907;
+  --frame:#7a5c33;--frame2:#c39a56;
+  --ink:#ebe1ca;--mute:#b0a38a;--gold:#e2bd72;--gold2:#f5da9b;--cream:#f6ead0;
+  --parch:#d8c597;--parch-hi:#efe0b8;--parch-lo:#9d8555;--parch-ink:#231806;
+  --magic:#a2a2ff;--rare:#ffff77;--unique:#e0883f;--normal:#c8c8c8;
+  --ember:#f08a2c;--life:#a62c20;--red:#e0604c;--glow:transparent;
+  --px:"Stone Pixel","Noto Sans Thai",system-ui,sans-serif;
+  --body:"Noto Sans Thai",system-ui,sans-serif;
 }
-body{background:
-  radial-gradient(900px 600px at 80% -10%,rgba(60,58,52,.18),transparent 70%),
-  radial-gradient(700px 500px at 0% 40%,rgba(50,48,44,.12),transparent 70%),var(--bg);
-  color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;font-size:17px;line-height:1.6}
-::selection{background:#5a4826;color:#fff}
+*,*::before,*::after{border-radius:0!important}
+/* stone wall: offset bricks, very low contrast so text stays clear */
+body{color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='64' shape-rendering='crispEdges'%3E%3Cpath fill='%23090806' d='M0 29h96v3H0zM0 61h96v3H0zM45 0h3v29h-3zM93 32h3v29h-3z'/%3E%3Cpath fill='%2317140f' d='M0 0h45v3H0zM48 0h48v3H48zM0 32h93v3H0z'/%3E%3Cpath fill='%23131009' d='M9 12h6v3H9zM66 18h9v3h-9zM30 48h6v3h-6zM78 45h3v3h-3z'/%3E%3C/svg%3E"),var(--bg);
+  background-size:96px 64px}
+::selection{background:#6a5126;color:#fff}
 
-/* type */
-h2,.ttl,.qh,.mode b,#qtitle,.card>h3,.subh,.sum h3,.kit h3,label.big,.primary,.tabs button span,.gnum,.back,.seg button,.filters summary,.cnt{font-family:var(--serif)}
-h2{font-size:25px;font-weight:700;color:var(--gold);letter-spacing:.02em}
+/* ---------- type ---------- */
+h2,.ttl,.qh,.mode b,#qtitle,.card>h3,.subh,.sum h3,.kit h3,label.big,button,.btn,.tabs button span,.gnum,.seg button,.filters summary,.cnt,.help summary,.fbrow>span{font-family:var(--px);font-weight:400}
+h2{font-size:28px;color:var(--gold2);text-shadow:2px 2px 0 #000}
 .lead{font-size:15.5px;color:var(--mute)}
 .note,.tips,.status{font-size:15.5px;color:var(--mute);line-height:1.6}
 label{font-size:15.5px;color:var(--mute)}
-label.big{font-size:19px;font-weight:600;color:var(--cream)}
+label.big{font-size:22px;color:var(--gold2);text-shadow:2px 2px 0 #000}
 textarea,input,select{font-size:17px}
 textarea{font-size:18px}
 
-/* header: dark iron band with a gold-brown rule above and below */
-.top{background:linear-gradient(180deg,#24231f,#121110 55%,#0b0a09);border-top:1px solid #3d3527;border-bottom:1px solid var(--frame);
-  box-shadow:0 1px 0 #000,0 2px 0 #2a2418,0 6px 14px rgba(0,0,0,.6);backdrop-filter:none}
-.logo{color:var(--gold);filter:none}
-.ttl{font-size:23px;font-weight:700;color:var(--gold2);letter-spacing:.03em;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ttl small{font-family:"Noto Sans Thai",sans-serif;font-size:14px;color:var(--mute);letter-spacing:0}
-.lgbtn{border-radius:0;background:transparent;border:0;border-left:1px solid var(--frame);max-width:46%;font-size:14.5px;color:var(--gold)}
+/* ---------- pixel icons ---------- */
+.ico{fill:currentColor;stroke:none;shape-rendering:crispEdges;width:24px;height:24px}
 
-/* framed panels: black inside a thin gold-brown frame with a dark inner line */
+/* ---------- header: a stone lintel with a bronze band ---------- */
+.top{background:var(--panel);border-bottom:2px solid #000;backdrop-filter:none;
+  box-shadow:inset 0 2px 0 var(--hi),inset 0 -3px 0 var(--frame),0 5px 0 rgba(0,0,0,.55)}
+.topin{min-height:62px}
+/* header emblem (emblem.mjs): the picture moves by itself; it is larger than its place so the light can spread */
+.logo{width:66px;height:66px;margin:-12px;background:var(--emblem) center/66px 66px no-repeat;image-rendering:pixelated;pointer-events:none}
+.logo use{display:none}
+.ttl{flex:1 0 auto;font-size:23px;line-height:1.05;color:var(--gold2);letter-spacing:0;text-shadow:2px 2px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:3px}
+.ttl small{font:500 13.5px/1.35 var(--body);color:var(--mute);text-shadow:none}
+.lgbtn{flex:0 1 auto;min-width:0;min-height:44px;font-size:14px;color:var(--gold);padding:2px 10px;line-height:1.3;gap:7px}
+.lgbtn .ico{width:18px;height:18px}
+.lgbtn span{white-space:normal;line-height:1.2;text-align:left;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+
+/* ---------- panels: carved slab, bronze rim, four rivets ---------- */
 .card,.hero,.grp,.sum,.filters details,.addcard{
-  border-radius:0;background:var(--panel);border:1px solid var(--frame);
-  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #241f17,0 0 0 1px #000,0 8px 20px rgba(0,0,0,.5)}
+  border:2px solid var(--frame);outline:2px solid #000;margin-left:2px;margin-right:2px;
+  box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 7px 0 rgba(0,0,0,.55);
+  background-color:var(--panel);
+  background-image:linear-gradient(var(--frame2),var(--frame2)),linear-gradient(var(--frame2),var(--frame2)),linear-gradient(var(--frame2),var(--frame2)),linear-gradient(var(--frame2),var(--frame2));
+  background-size:4px 4px;background-repeat:no-repeat;
+  background-position:left 5px top 5px,right 5px top 5px,left 5px bottom 5px,right 5px bottom 5px}
 .hero{padding:16px;gap:12px}
+.card{padding:16px}
+.addcard{background-color:var(--panel)}
 
-/* fields: pure black with a gold-brown edge, like the sign-in form */
-textarea,input,select{background:var(--well);border:1px solid var(--frame);border-radius:0;color:var(--ink)}
-.hero textarea{background:var(--well);border-color:var(--frame)}
-input::placeholder,textarea::placeholder{color:#7b7466}
-input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold2);box-shadow:0 0 0 1px rgba(227,205,150,.35)}
-button:focus-visible,a:focus-visible{outline:1px solid var(--gold2);outline-offset:2px}
+/* ---------- fields: a dark hollow cut into the stone ---------- */
+textarea,input,select{background:var(--well);border:2px solid #000;color:var(--ink);
+  box-shadow:inset 2px 2px 0 #000,inset -2px -2px 0 var(--line),0 0 0 2px #2c261d}
+.hero textarea{background:var(--well);border-color:#000}
+input::placeholder,textarea::placeholder{color:#857b68}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold2);outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 
-/* ordinary buttons: rounded dark bezel plates (the site's menu rows) */
-button,.btn{border-radius:10px;background:var(--bevel);border:2px solid #2e2d2a;color:var(--cream);font-size:16px;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 0 1px #000,0 1px 0 #000}
-button:hover,.btn:hover{border-color:#4a4335;color:#fff}
-.ghost{background:var(--bevel)}
-
-/* main action: parchment plate with pointed ends ("CONTINUE") */
-.primary{border:0;border-radius:0;color:#1d160c;font-weight:700;letter-spacing:.03em;
-  clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,18px 100%,0 50%);
-  background:
-    radial-gradient(120% 140% at 50% 0%,rgba(255,250,232,.35),transparent 60%),
-    repeating-linear-gradient(103deg,rgba(80,60,30,.05) 0 2px,transparent 2px 5px),
-    linear-gradient(180deg,#e2d5b2,#bfae88 55%,#9a8a68);
-  box-shadow:inset 0 0 0 2px rgba(70,52,26,.55),inset 0 0 0 4px rgba(240,228,196,.35),inset 0 -3px 6px rgba(60,44,20,.35)}
-.primary:hover{background:
-    radial-gradient(120% 140% at 50% 0%,rgba(255,252,240,.5),transparent 60%),
-    linear-gradient(180deg,#ece0c0,#c9b994 55%,#a49473);color:#100b05}
-.primary:active{transform:none;filter:brightness(.9)}
-.primary .ico{color:#3a2a14}
-.search{font-size:21px;min-height:58px}
-.go{font-size:20px;min-height:54px}
+/* ---------- buttons: stone blocks that sink when pressed ---------- */
+button,.btn{background:var(--panel2);border:2px solid #000;color:var(--cream);font-size:18px;line-height:1.35;
+  box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #15120d,0 4px 0 #000}
+button:hover,.btn:hover{border-color:#000;color:#fff;background:#342d22}
+button:active,.btn:active{transform:translateY(3px);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 #15120d,0 1px 0 #000}
+.ghost{background:var(--panel2)}
+/* main action: parchment block */
+.primary{background:var(--parch);border:2px solid #000;color:var(--parch-ink);letter-spacing:0;
+  box-shadow:inset 3px 3px 0 var(--parch-hi),inset -3px -3px 0 var(--parch-lo),0 5px 0 #000}
+.primary:hover{background:#e4d3a8;color:var(--parch-ink)}
+.primary:active{transform:translateY(4px);filter:none;box-shadow:inset 3px 3px 0 var(--parch-hi),inset -3px -3px 0 var(--parch-lo),0 1px 0 #000}
+.primary .ico{color:#3d2a0f}
+.search{font-size:25px;min-height:58px}
+.search .ico{width:26px;height:26px}
+.go{font-size:23px;min-height:54px}
 .iconbtn2,.iconbtn{color:var(--gold)}
 .iconbtn2:hover,.iconbtn:hover{color:var(--gold2)}
 #clear:hover{color:var(--red)}
-.pastebtn{color:var(--gold2);font-family:var(--serif-th);font-weight:600}
-.dashed{border-radius:10px;border:1px dashed var(--frame);background:transparent;color:var(--gold);box-shadow:none;font-family:var(--serif-th)}
-.linkbtn{color:var(--gold2);background:none;border:0;box-shadow:none;border-radius:0;text-decoration:underline;text-underline-offset:4px}
+.pastebtn{color:var(--gold2);font-size:20px}
+.dashed{border:2px dashed var(--frame);background:var(--well);color:var(--gold);box-shadow:none}
+.linkbtn,.linkbtn:hover,.linkbtn:active{color:var(--gold2);background:none;border:0;box-shadow:none;transform:none;text-decoration:underline;text-underline-offset:4px;font-family:var(--body);font-size:inherit}
+.qbtns{gap:10px}
 
-/* chips: small bezel plates */
-.chip{border-radius:8px;min-height:42px;font-size:16px;font-family:var(--serif-th);color:var(--ink)}
-.chip:hover{color:#fff;border-color:#4a4335;background:var(--lit),var(--bevel)}
-.slot{min-height:48px}
-.slots{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
+/* ---------- chips ---------- */
+.chip{min-height:44px;font-size:17px;color:var(--ink)}
+.chip:hover{color:var(--gold2)}
+/* typed examples and recent searches are sentences: keep them in the reading font */
+#ex .chip,#recent .chip{font-family:var(--body);font-size:16px}
 
-/* summary = item tooltip: name band with a gold rule and ornament, mod lines in magic blue */
-.sum{padding:0}
-.sum h3{position:relative;margin:0;padding:12px 12px 14px;text-align:center;font-size:19px;font-weight:700;color:var(--gold2);letter-spacing:.02em;
-  background:linear-gradient(180deg,#191816,#0c0c0c)}
-.sum h3::after{content:"";position:absolute;left:10%;right:10%;bottom:4px;height:7px;
-  background:linear-gradient(90deg,transparent,var(--frame2) 20%,var(--frame2) 80%,transparent) center 3px/100% 1px no-repeat,
-             linear-gradient(45deg,transparent 45%,var(--gold2) 45% 55%,transparent 55%) center/7px 7px no-repeat}
-.sum .chips{padding:10px 12px;justify-content:center;gap:8px}
+/* ---------- gear slots: an inventory grid ---------- */
+.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.slot{flex-direction:column;gap:4px;min-height:84px;padding:8px 4px 6px;background:var(--well);
+  box-shadow:inset 2px 2px 0 #000,inset -2px -2px 0 var(--line),inset 0 0 0 4px #15120d,0 4px 0 #000;border-color:#000;outline:1px solid var(--frame)}
+.slot::before{content:"";width:36px;height:36px;background:var(--gold);-webkit-mask:var(--art) center/36px 36px no-repeat;mask:var(--art) center/36px 36px no-repeat}
+.slot:hover::before{background:var(--gold2)}
+.slot:active{box-shadow:inset 2px 2px 0 #000,inset -2px -2px 0 var(--line),inset 0 0 0 4px #15120d,0 1px 0 #000}
+
+/* ---------- summary: an item tooltip ---------- */
+.sum{padding:0;border-color:var(--frame2)}
+.sum h3{position:relative;margin:0;padding:11px 12px 20px;text-align:center;font-size:22px;color:var(--gold2);text-shadow:2px 2px 0 #000}
+.sum .chips{padding:10px 12px;justify-content:center;gap:10px 8px}
 .sum .none{padding:12px;text-align:center;font-size:15.5px}
-.sc{border-radius:6px;font-size:16px;background:#050505;border-color:#2a2925;color:#a3a3ff}
+.sc{font-size:16px;background:var(--well);border:2px solid #000;outline:1px solid var(--line);color:var(--magic);box-shadow:none}
 .sc em{color:#fff;font-weight:600}
-.sc .rm{border:0;background:none;box-shadow:none}
+.sc .rm,.sc .rm:hover,.sc .rm:active{border:0;background:none;box-shadow:none;transform:none}
 .sc .rm:hover{color:var(--red)}
-.sum .more{margin:0;padding:2px 12px 14px}
-.sum .more button{font-size:15.5px;font-family:var(--serif-th)}
+.sum .more{margin:0;padding:2px 12px 16px}
+.sum .more button{font-size:17px}
 
-/* bottom dock: iron band; active tab lit from below by a gold line */
-.dock{background:linear-gradient(180deg,#1b1a18,#0b0a09);border-top:1px solid var(--frame);box-shadow:0 -1px 0 #000,0 -6px 14px rgba(0,0,0,.5);backdrop-filter:none}
+/* ---------- bottom dock ---------- */
+.dock{background:var(--panel);border-top:2px solid #000;backdrop-filter:none;
+  box-shadow:inset 0 3px 0 var(--frame),0 -5px 0 rgba(0,0,0,.45)}
+.gobar{padding-top:12px;gap:10px}
 .toast{color:var(--gold2);font-size:15px}
-.gobar{padding-top:10px}
-.tabs button{border:0;border-radius:0;background:none;box-shadow:none;color:var(--mute);min-height:60px}
-.tabs button span{font-size:15px;font-weight:500}
-.tabs button.on{color:var(--cream);background:var(--lit)}
-.tabs button.on::before{top:auto;bottom:2px;left:16%;right:16%;height:2px;border-radius:0;background:linear-gradient(90deg,transparent,var(--gold2),transparent);box-shadow:none}
-.badge{border-radius:99px;background:var(--life);color:#fff;font-size:12px}
-.iconbtn{border-radius:10px}
+.tabs{gap:6px;padding:10px 8px 6px}
+.tabs button{background:var(--well);color:var(--mute);min-height:60px;border-color:#000;box-shadow:inset 2px 2px 0 #000,inset -2px -2px 0 var(--line)}
+.tabs button span{font-size:16px;white-space:nowrap}
+.tabs button:active{transform:translateY(2px);box-shadow:inset 2px 2px 0 #000}
+.tabs button.on{color:var(--parch-ink);background:var(--parch);box-shadow:inset 3px 3px 0 var(--parch-hi),inset -3px -3px 0 var(--parch-lo)}
+.tabs button.on::before{content:none}
+.badge{background:var(--life);color:#fff;font:700 12px/18px var(--body);border:1px solid #000}
 
-/* quick menu: rows like the site's account menu */
-.qh{font-size:24px;color:var(--gold);font-weight:700;text-align:center}
-.qh::after{content:"";display:block;height:9px;margin:8px auto 0;width:70%;
-  background:linear-gradient(90deg,transparent,var(--frame2) 25%,var(--frame2) 75%,transparent) center 4px/100% 1px no-repeat,
-             linear-gradient(45deg,transparent 45%,var(--gold2) 45% 55%,transparent 55%) center/9px 9px no-repeat}
-.modes{gap:12px}
-.mode{border-radius:14px;padding:16px 16px;min-height:100px;column-gap:14px;background:var(--bevel);border:2px solid #2e2d2a;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px #000,0 0 0 1px #000,0 6px 14px rgba(0,0,0,.55)}
-.mode .ico{width:32px;height:32px;color:var(--gold)}
-.mode b{font-size:20px;font-weight:700;color:var(--cream)}
-.mode span{font-size:15px;color:var(--mute);line-height:1.45;font-family:"Noto Sans Thai",sans-serif}
-.mode:hover,.mode:focus-visible{background:var(--lit),var(--bevel);border-color:#5a4c33}
-.mode:hover b{color:#fff}
-.mode:active{transform:none;filter:brightness(.92)}
-.mode.wide{min-height:92px}
+/* ---------- quick menu: carved tablets with an item slot ---------- */
+.qh{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px;font-size:25px;line-height:1.35;color:var(--gold2);text-align:center;text-shadow:2px 2px 0 #000}
+/* two torches beside the question (torch.mjs): the flame and its light move inside the picture.
+   The picture is larger than its place in the line, so the light spreads without moving anything */
+.qh{position:relative;z-index:0}
+.qh::before,.qh::after{content:"";position:relative;z-index:-1;flex:none;width:72px;height:90px;margin:-24px -24px;pointer-events:none;background:var(--torch-a) center/72px 90px no-repeat;image-rendering:pixelated}
+.qh::after{background-image:var(--torch-b)}
+.modes{gap:16px}
+.mode,.mode.wide{grid-template-columns:auto 1fr auto;column-gap:14px;min-height:92px;padding:12px 12px 12px 14px;margin:0 2px;
+  background:var(--panel);border:2px solid var(--frame);outline:2px solid #000;
+  box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 7px 0 rgba(0,0,0,.6)}
+.mode:hover{background:#27211a;border-color:var(--frame2)}
+.mode:active{transform:translateY(4px);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 2px 0 rgba(0,0,0,.6);filter:none}
+.mode .ico{width:58px;height:58px;padding:10px;background:var(--well);border:2px solid #000;box-shadow:0 0 0 2px currentColor;color:var(--gold)}
+.mode.r-rare .ico{color:var(--rare)}
+.mode.r-unique .ico{color:var(--unique)}
+.mode.r-magic .ico{color:var(--magic)}
+.mode.r-normal .ico{color:var(--normal)}
+.mode b{font-size:22px;line-height:1.35;color:var(--cream);text-shadow:2px 2px 0 #000}
+.mode span{font:400 15px/1.45 var(--body);color:var(--mute)}
+.mode::after{content:"";grid-column:3;grid-row:1/3;width:10px;height:18px;background:var(--frame2);
+  clip-path:polygon(0 0,40% 0,40% 17%,70% 17%,70% 33%,100% 33%,100% 66%,70% 66%,70% 83%,40% 83%,40% 100%,0 100%)}
+.mode:hover::after{background:var(--gold2)}
 
-/* back: a slim iron strip under the header that stays while scrolling;
-   "กลับ" is a small bezel plate with a gold chevron */
-.backbar{position:sticky;top:var(--toph,57px);z-index:15;margin:0 -14px;padding:8px 14px;gap:12px;
-  background:linear-gradient(180deg,#191816,#0b0b0a);border-bottom:1px solid var(--frame);box-shadow:0 1px 0 #000,0 6px 12px rgba(0,0,0,.45)}
-.back{min-height:44px;padding:0 16px 0 10px;gap:4px;font-size:17px;font-weight:700;color:var(--cream)}
-.back .ico{width:20px;height:20px;color:var(--gold2);stroke-width:2.4}
-#qtitle{font-size:21px;font-weight:700;color:var(--gold)}
+/* ---------- back strip ---------- */
+.backbar{position:sticky;top:var(--toph,62px);z-index:15;margin:0 -14px;padding:10px 14px;gap:14px;background:var(--bg);border-bottom:2px solid #000;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.back{min-height:44px;padding:0 16px 0 10px;gap:6px;font-size:19px;color:var(--cream);background:var(--panel2);border:2px solid #000}
+.back .ico{width:20px;height:20px;color:var(--gold2)}
+#qtitle{font-size:23px;line-height:1.35;color:var(--gold);text-shadow:2px 2px 0 #000}
 
-/* style switch: a row of plates, the chosen one lit */
-.seg{border-radius:12px;background:#050505;border:1px solid #2a2925;padding:4px;gap:4px}
-.seg button{border-radius:9px;border:0;background:none;box-shadow:none;color:var(--mute);font-size:16px;min-height:44px;font-family:var(--serif-th)}
-.seg button.on{background:var(--lit),var(--bevel);color:var(--cream);box-shadow:inset 0 -2px 0 var(--gold2),inset 0 0 0 1px #3a352b}
-
-/* section headers (stats / filters / settings): a weathered bar with the title in gold */
-.phead{padding:10px 14px;background:linear-gradient(180deg,#22211e,#121110);border:1px solid #2e2b25;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 0 #000}
-.phead>.ico{border-radius:0;background:none;border:0;box-shadow:none;color:var(--gold);padding:4px}
-.card>h3,.subh,.kit h3{color:var(--gold);font-weight:700;font-size:19px}
-.subh small{font-size:14.5px;font-family:"Noto Sans Thai",sans-serif}
-.gnum{border-radius:6px;background:#050505;border-color:var(--frame);color:var(--gold2);font-size:14.5px}
-.gh select{border-radius:8px}
-.grp.act{border-color:var(--frame2)}
-.f{border-radius:8px;background:#050505;border-color:#262522}
-.f .t{font-size:16px}
-.f .t b{color:#a3a3ff}
-.f .t span{font-size:14px}
-.f select{border-radius:6px;font-size:14.5px}
-.f .x,.gh .x{border:0;background:none;box-shadow:none}
-.gh-note,.pick{font-size:15px}
-.filters summary{font-size:18px;font-weight:700;color:var(--cream)}
-.filters details[open]{border-color:var(--frame2)}
-.filters details[open] summary{background:var(--lit)}
-.fi label{font-size:15px}
-.cnt{border-radius:99px;background:var(--gold);color:#140e05;font-size:13px}
-.out,pre{background:#000;border:1px solid var(--frame);border-radius:0}
-.sug{border-radius:0;border-color:var(--frame2);background:#0a0a0a}
-.sug button{border-radius:0;border:0;border-bottom:1px solid #1e1d1b;background:none;box-shadow:none;font-size:16px}
-.sug button:hover,.sug button.on{background:var(--lit),#111}
-.sug small{font-size:14px}
-input.sw{border-radius:99px;background:#1a1918;border-color:#3a352b}
-input.sw::after{background:#8a8273}
-input.sw:checked{background:#6a5530;border-color:var(--gold2)}
-input.sw:checked::after{background:var(--cream)}
-.help summary{font-family:var(--serif-th);color:var(--gold)}
-
-@media(prefers-reduced-motion:no-preference){button{transition:border-color .12s,background .12s,color .12s}}
-
-/* ---- 2.4.3 fixes from the screenshot check ---- */
-/* ornament under headings: a gold line with a small diamond in the middle (drawn as SVG) */
-.qh::after,.sum h3::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='10' viewBox='0 0 300 10'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23a48a58' stop-opacity='0'/%3E%3Cstop offset='.25' stop-color='%23a48a58'/%3E%3Cstop offset='.75' stop-color='%23a48a58'/%3E%3Cstop offset='1' stop-color='%23a48a58' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect y='4.5' width='300' height='1' fill='url(%23g)'/%3E%3Cpath d='M150 0l5 5-5 5-5-5z' fill='%23e3cd96'/%3E%3Cpath d='M138 3l2 2-2 2-2-2zM162 3l2 2-2 2-2-2z' fill='%23a48a58'/%3E%3C/svg%3E") center/100% 10px no-repeat}
-.qh{margin:6px 2px 14px}
-.qh::after{height:10px;width:80%;margin-top:10px}
-.sum h3{padding-bottom:18px}
-.sum h3::after{height:10px;bottom:5px}
-/* menu: one column of full-width rows, icon + text side by side */
-.modes{grid-template-columns:1fr}
-.mode,.mode.wide{min-height:84px;grid-column:auto}
-/* list modes: keep the status line clear of the back strip */
-#qmode.listmode .res{padding-top:10px}
-/* build styles: six equal plates, two rows of three */
-.seg{display:grid;grid-template-columns:repeat(3,1fr)}
+/* ---------- switch of plates ---------- */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--well);border:2px solid #000;padding:8px 8px 10px}
 .seg.two{grid-template-columns:repeat(2,1fr)}
-.seg button{padding:0 2px;font-size:15px}
-@media(max-width:370px){.seg button{font-size:14px}}
-/* examples, recent and presets read as full-width rows, text left */
-#ex,#recent,#presets{display:grid;gap:8px}
-#ex .chip,#recent .chip,#presets .chip{justify-content:flex-start;text-align:left;padding:8px 14px;line-height:1.45;min-height:46px;white-space:normal}
-/* stat rows on phones: delete sits top-right, the number fields get a full row */
+.seg button{padding:0 2px;font-size:17px;min-height:44px;color:var(--mute);border-color:#000}
+.seg button.on{background:var(--parch);color:var(--parch-ink);box-shadow:inset 3px 3px 0 var(--parch-hi),inset -3px -3px 0 var(--parch-lo),0 4px 0 #000}
+
+/* ---------- section headers ---------- */
+.phead{margin:0 2px;padding:10px 14px;background:var(--panel2);border:2px solid var(--frame);outline:2px solid #000;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 5px 0 rgba(0,0,0,.55)}
+.phead>.ico{width:48px;height:48px;padding:8px;background:var(--well);border:2px solid #000;box-shadow:0 0 0 2px var(--frame2);color:var(--gold)}
+.card>h3,.subh,.kit h3,#p-quick .card>h3{color:var(--gold);font-size:21px;text-shadow:2px 2px 0 #000}
+.card>h3 .ico{width:22px;height:22px}
+.subh small{font:400 14.5px var(--body);text-shadow:none}
+.gnum{background:var(--well);border:2px solid #000;color:var(--gold2);font-size:16px}
+.grp.act{border-color:var(--frame2)}
+.f{background:var(--well);border:2px solid #000;outline:1px solid var(--line)}
+.f .t{font-size:16px}
+.f .t b{color:var(--magic)}
+.f .t span{font-size:14px}
+.f select{font-size:14.5px}
+.f .x,.gh .x,.f .x:hover,.gh .x:hover,.f .x:active,.gh .x:active{border:0;background:none;box-shadow:none;transform:none}
+.gh-note,.pick{font-size:15px}
+.filters{gap:14px}
+.filters summary{font-size:20px;color:var(--cream);min-height:54px}
+.filters details[open]{border-color:var(--frame2)}
+.filters details[open] summary{color:var(--gold2)}
+.fi label{font-size:15px}
+.cnt{background:var(--parch);color:var(--parch-ink);font-size:15px}
+.out,pre{background:var(--well);border:2px solid #000}
+.sug{border:2px solid var(--frame2);background:var(--well);box-shadow:0 6px 0 rgba(0,0,0,.6)}
+.sug button,.sug button:active{border:0;border-bottom:2px solid #1f1b15;background:none;box-shadow:none;transform:none;font-family:var(--body);font-size:16px}
+.sug button:hover,.sug button.on{background:var(--panel2)}
+.sug small{font-size:14px}
+.help summary{color:var(--gold);font-size:18px!important}
+#p-quick .help summary{font-size:18px}
+
+/* square pixel switch and checkboxes */
+input.sw{background:var(--well);border:2px solid #000;box-shadow:0 0 0 1px var(--frame)}
+input.sw::after{top:2px;left:2px;width:16px;height:16px;background:#8a8070;transition:none}
+input.sw:checked{background:#6d5427;border-color:#000}
+input.sw:checked::after{background:var(--parch-hi)}
+input[type=checkbox]:not(.sw){accent-color:var(--frame2);box-shadow:none}
+
+/* ---------- layout kept from the live page ---------- */
+.modes{grid-template-columns:1fr}
+.mode,.mode.wide{grid-column:auto}
+#qmode.listmode .res{padding-top:10px}
+#ex,#recent,#presets{display:grid;gap:12px}
+#ex .chip,#recent .chip,#presets .chip{justify-content:flex-start;text-align:left;padding:8px 14px;line-height:1.45;min-height:48px;white-space:normal}
 @media(max-width:560px){
   .f,.f.w{grid-template-columns:auto minmax(0,1fr) auto;row-gap:8px}
   .f .x{grid-column:3;grid-row:1;align-self:start}
@@ -210,32 +219,52 @@ input.sw:checked::after{background:var(--cream)}
   .f.w .mm{grid-template-columns:1fr 1fr 1fr}
 }
 .gh select{min-width:0;text-overflow:ellipsis}
-/* bottom bar: open | copy | reset; undo strip above it */
 .gobar{grid-template-columns:1fr auto auto}
-.resetbtn{width:auto;padding:0 12px;gap:6px;font-family:var(--serif-th);font-size:15px;color:var(--gold)}
-.resetbtn:disabled{opacity:.35;cursor:default}
-.resetbtn:not(:disabled):hover{color:var(--red);border-color:#5a2a22}
-@media(max-width:400px){.resetbtn span{display:none}.resetbtn{padding:0;width:50px}}
-/* undo: a thin see-through strip sitting right on top of the bottom bar (open / copy / reset) */
-.undo{position:fixed;left:0;right:0;bottom:var(--dock-h,133px);z-index:40;height:32px;display:flex;align-items:center;justify-content:center;gap:10px;
-  background:rgba(18,17,15,.74);border-top:1px solid rgba(164,138,88,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden}
-.undo button{min-height:24px;height:24px;padding:0 4px 0 10px;border-radius:99px;font-size:14px;font-family:var(--serif-th);color:var(--gold2);
-  background:transparent;border:1px solid rgba(164,138,88,.55);box-shadow:none}
-.undo button:hover{background:rgba(227,205,150,.1);border-color:var(--gold2)}
-.undo button b{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:4px;border-radius:99px;background:rgba(227,205,150,.16);color:var(--cream);font:700 12px/1 "Noto Sans Thai",sans-serif}
-.undobar{position:absolute;left:0;right:0;top:0;height:1px;background:var(--gold2);opacity:.7;transform-origin:left;animation:undo-shrink 5s linear forwards}
+.iconbtn{width:52px}
+.resetbtn{width:auto;padding:0 12px;gap:6px;font-size:18px;color:var(--gold)}
+.resetbtn:disabled{opacity:.4;cursor:default}
+.resetbtn:not(:disabled):hover{color:var(--red)}
+@media(max-width:400px){.resetbtn span{display:none}.resetbtn{padding:0;width:52px}}
+.go{white-space:nowrap;padding:0 16px}
+@media(max-width:400px){.go{font-size:21px;padding:0 10px}}
+.undo{position:fixed;left:0;right:0;bottom:var(--dock-h,146px);z-index:40;height:34px;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:rgba(28,24,19,.92);border-top:2px solid #000;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.undo button{min-height:26px;height:26px;padding:0 4px 0 10px;font-size:16px;color:var(--gold2);box-shadow:none;border:1px solid var(--frame2)}
+.undo button b{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:4px;background:var(--well);color:var(--cream);font:700 12px/1 var(--body)}
+.undobar{position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold2);transform-origin:left;animation:undo-shrink 5s linear forwards}
 body.kb .undo{display:none}
 @keyframes undo-shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-.go{white-space:nowrap;padding:0 22px}
-/* narrow phones: reset shows its icon only so the open button keeps its words on one line */
-@media(max-width:400px){.go{padding:0 18px;font-size:18px}}
-/* room at the end of the page so the last row can scroll clear of the floating reset icon */
-
-/* "did you find it?" under the result: one quiet line, never louder than the result itself */
 .fb{display:grid;gap:8px}
-.fbrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15.5px;color:var(--mute)}
+.fbrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:17px;color:var(--mute)}
 .fbrow>span{margin-right:auto}
 .fbrow button{min-height:44px;min-width:72px;padding:0 14px}
 .fbrow input{flex:1;min-width:0}
 .fb .note{margin:0}
+
+/* stepped carving under headings */
+.sum h3::after,.legal::before{content:"";height:9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='9' shape-rendering='crispEdges'%3E%3Cpath fill='%237a5c33' d='M0 6h3V3h3V0h12v3h3v3h3v3h-6V6h-3V3h-6v3H6v3H0z'/%3E%3C/svg%3E") repeat-x center}
+.sum h3::after{position:absolute;left:14px;right:14px;bottom:4px}
+.legal{border-top:0}
+.legal::before{display:block;margin:0 auto 12px;width:168px}
+
+@media(prefers-reduced-motion:no-preference){
+  button{transition:background-color .08s,color .08s}
+}
+
+/* very narrow phones */
+@media(max-width:340px){
+  .go{font-size:18px;padding:0 4px;gap:6px}
+  .resetbtn,.iconbtn{width:46px}
+  .gobar{gap:8px}
+  .search{font-size:21px;gap:6px;padding:0 8px}
+  .pastebtn{padding:0 10px}
+  .iconbtn2{width:48px}
+  .mode .ico{width:46px;height:46px;padding:7px}
+  .mode,.mode.wide{column-gap:10px;padding:10px 8px 10px 10px}
+  .mode b{font-size:20px}
+}
+
+/* menu backdrop: the temple at dusk (scene.mjs). Only on the first menu, smaller on short screens */
+#qmenu:not(.hidden)::before{content:"";display:block;height:96px;margin:0 -14px 8px;background:var(--scene) center bottom/780px 96px no-repeat #0f0d0a;border-bottom:2px solid #000;box-shadow:0 3px 0 var(--frame)}
+@media(max-height:800px){#qmenu:not(.hidden)::before{height:64px;background-size:520px 64px}.modes{gap:12px}.mode,.mode.wide{min-height:82px;padding-top:8px;padding-bottom:8px}}
+@media(max-height:640px){#qmenu:not(.hidden)::before{display:none}}

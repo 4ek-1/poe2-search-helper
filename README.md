@@ -83,11 +83,11 @@ src/
   trade/
     query.ts           JSON ค้นหาและลิงก์ trade2
     filterDefs.ts      ฟิลเตอร์อื่นพร้อมชื่อไทย
-  theme.css            สี ฟอนต์ กรอบสไตล์เกม (ต่อท้าย styles.css) → docs/design.md
+  theme.css            ธีม 8 บิต: สี ฟอนต์ กรอบ (ต่อท้าย styles.css) → docs/design.md
   ui/                  หนึ่งไฟล์ต่อส่วนของหน้า (tabs, quickmenu, request, kits, recent, summary, groups, presets,
                        suggest, filters, settings, output, feedback, reader, dom) → docs/ui.md
   page.html            โครง HTML + ไอคอน SVG (build แทน /* @STYLES */ และ /* @APP */)
-  styles.css           สไตล์ (ธีมมืดทอง)
+  styles.css           สไตล์ (ตำแหน่ง ขนาด) ภาพ 8 บิตอยู่ scripts/art/, ฟอนต์พิกเซลอยู่ src/assets/
 data/
   stats.json           สเตตัส 2,750 รายการ พร้อมคำไทย
   items.json           ชื่อยูนิค ฐาน เคอเรนซี เจม
