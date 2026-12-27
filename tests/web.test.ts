@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { logFeedback, logOpen, logSearch, useDb } from '../src/log';
 import { noBot, scriptOnly } from '../src/ui/reader';
+import { initOwner, LOCK_KEY } from '../src/ui/owner';
 import { checkCode, webDb } from '../src/web/client';
 import { type Env, type Stmt, handle, MAX_ROWS, MAX_WRONG, PAUSE_MS } from '../src/web/worker';
 
@@ -136,4 +137,63 @@ test('on the website the bot is never missed, and the page has the card and the 
   for (const [, el] of ui.matchAll(/\$(?:in)?\('([a-z]+)'\)/g)) assert.ok(page.includes(`id="${el}"`), el);
   assert.ok(page.includes('id="readercard"'));
   assert.ok(page.includes("This product isn't affiliated with or endorsed by Grinding Gear Games in any way."));
+});
+
+/** Just enough of the page for ui/owner: elements by id, their events, and localStorage. */
+function fakePage() {
+  const make = () => {
+    const on: Record<string, (ev: unknown) => void> = {};
+    const attrs: Record<string, string> = {};
+    const hidden = new Set<string>(['hidden']);
+    return {
+      value: '', disabled: false, textContent: '', attrs, hidden,
+      classList: { add: (c: string) => hidden.add(c), remove: (c: string) => hidden.delete(c), toggle: (c: string, on2: boolean) => { if (on2) hidden.add(c); else hidden.delete(c); } },
+      setAttribute: (k: string, v: string) => { attrs[k] = v; },
+      querySelector: () => null,
+      focus: () => {}, click: () => {},
+      addEventListener: (type: string, fn: (ev: unknown) => void) => { on[type] = fn; },
+      fire: (type = 'click', ev: object = {}) => on[type]({ preventDefault: () => {}, ...ev }),
+    };
+  };
+  const els: Record<string, ReturnType<typeof make>> = {};
+  const el = (id: string) => (els[id] ??= make());
+  const store = new Map<string, string>();
+  const g = globalThis as unknown as Record<string, unknown>;
+  Object.assign(g, {
+    document: { getElementById: el, querySelector: () => null },
+    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) },
+    location: { hash: '' },
+    window: { addEventListener: () => {} },
+  });
+  return { el, store };
+}
+
+test('the padlock locks the code box by itself once a code is accepted, and is remembered', async () => {
+  const real = globalThis.fetch;
+  let sent = 0;
+  globalThis.fetch = (async () => { sent++; return new Response(null, { status: 204 }); }) as typeof fetch;
+  const tick = () => new Promise((r) => setTimeout(r, 20));
+  try {
+    const { el, store } = fakePage();
+    initOwner();
+    assert.equal(el('ownercard').hidden.has('hidden'), false);
+    assert.equal(el('ownercode').disabled, false);
+    el('ownercode').value = CODE;
+    el('ownersave').fire();
+    await tick();
+    assert.equal(store.get(LOCK_KEY), '1');
+    for (const id of ['ownercode', 'ownersave', 'owneroff']) assert.equal(el(id).disabled, true, id);
+    el('ownercode').value = 'another-code-0000';
+    el('ownercode').fire('keydown', { key: 'Enter' });
+    await tick();
+    assert.equal(sent, 1); // a locked box sends nothing
+    el('ownerlock').fire();
+    assert.equal(store.has(LOCK_KEY), false);
+    assert.equal(el('owneroff').disabled, false);
+    el('ownerlock').fire();
+    assert.equal(store.get(LOCK_KEY), '1');
+    initOwner(); // the next visit
+    assert.equal(el('ownercode').disabled, true);
+    await tick();
+  } finally { globalThis.fetch = real; useDb(null); }
 });

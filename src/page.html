@@ -32,6 +32,7 @@
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 </svg>
 
@@ -139,7 +140,7 @@
 </section>
 
 <section class="pane hidden" id="p-set" data-pane="set">
-<div class="phead"><svg class="ico"><use href="#i-gear"/></svg><div><h2>ตั้งค่า</h2><p class="lead">จำไว้ในเครื่องนี้</p></div><button type="button" class="iconbtn2 ownerlock hidden" id="ownerlock" aria-label="บันทึกการค้นหา (เฉพาะเจ้าของ)" title="เฉพาะเจ้าของ" aria-controls="ownercard" aria-expanded="false"><svg class="ico"><use href="#i-lock"/></svg></button></div>
+<div class="phead"><svg class="ico"><use href="#i-gear"/></svg><div><h2>ตั้งค่า</h2><p class="lead">จำไว้ในเครื่องนี้</p></div></div>
 <div class="card">
 <h3><svg class="ico"><use href="#i-globe"/></svg>ลีกและผู้ขาย</h3>
 <label for="league">ลีก</label><select id="league"></select>
@@ -163,7 +164,9 @@
 </div>
 <div class="card hidden" id="ownercard">
 <h3><svg class="ico"><use href="#i-clock"/></svg>บันทึกการค้นหา (เฉพาะเจ้าของ)</h3>
-<div id="ownerform"><label for="ownercode">รหัสเจ้าของ</label><input id="ownercode" type="password" autocomplete="current-password"><button type="button" id="ownersave" class="wide">เปิดการจดในเครื่องนี้</button></div>
+<label for="ownercode">รหัสเจ้าของ</label>
+<div class="coderow"><input id="ownercode" type="password" autocomplete="current-password"><button type="button" id="ownerlock" class="iconbtn2" aria-label="ล็อกช่องรหัส" title="ล็อกช่องรหัส" aria-pressed="false"><svg class="ico"><use href="#i-unlock"/></svg></button></div>
+<button type="button" id="ownersave" class="wide">เปิดการจดในเครื่องนี้</button>
 <button type="button" id="owneroff" class="wide hidden">ปิดการจดในเครื่องนี้</button>
 <p class="note" id="ownernote" role="status"></p>
 </div>

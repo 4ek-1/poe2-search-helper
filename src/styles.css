@@ -102,7 +102,12 @@ details{margin-top:4px}
 summary{cursor:pointer;color:var(--mute);font-size:14px}
 pre{white-space:pre-wrap;word-break:break-all;font:12px/1.45 ui-monospace,Consolas,monospace;background:#0d0b08;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-#ownerform .wide,#owneroff{margin-top:10px}
+#ownersave,#owneroff{margin-top:10px}
+.coderow{display:flex;gap:8px}
+.coderow input{flex:1;min-width:0}
+.coderow .iconbtn2{flex:none;width:52px;min-height:48px}
+.coderow .iconbtn2[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2)}
+#ownercard input:disabled,#ownercard button.wide:disabled{opacity:.45;cursor:default}
 .legal{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;text-align:center}
 .legal p{margin:0 0 6px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -189,7 +194,6 @@ pre{white-space:pre-wrap;word-break:break-all;font:12px/1.45 ui-monospace,Consol
 .phead{display:flex;align-items:center;gap:12px;padding:2px 2px 4px}
 .phead>.ico{width:40px;height:40px;padding:8px;border-radius:12px;background:linear-gradient(180deg,#3a2c16,#241b0f);border:1px solid #6b5428;color:var(--gold2);box-shadow:0 0 14px rgba(240,200,115,.12)}
 .phead .lead{margin-top:2px}
-.phead>.ownerlock{margin-left:auto;width:44px;min-height:44px}
 .card{box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .card>h3,.subh{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;color:var(--gold);font-weight:500}
 .card>h3 .ico{width:20px;height:20px}
