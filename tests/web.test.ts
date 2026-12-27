@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { logFeedback, logOpen, logSearch, useDb } from '../src/log';
 import { noBot, scriptOnly } from '../src/ui/reader';
 import { checkCode, webDb } from '../src/web/client';
-import { type Env, type Stmt, handle, MAX_ROWS } from '../src/web/worker';
+import { type Env, type Stmt, handle, MAX_ROWS, MAX_WRONG, PAUSE_MS } from '../src/web/worker';
 
 const CODE = 'รหัสทดสอบ long-code-123';
 const sql = new DatabaseSync(':memory:');
@@ -20,6 +20,7 @@ const DB = {
     const s: Stmt = {
       bind(...v) { args = v; return s; },
       async run() { return sql.prepare(q).run(...(args as never[])); },
+      async first() { return sql.prepare(q).get(...(args as never[])) ?? null; },
     };
     return s;
   },
@@ -50,6 +51,37 @@ test('writing needs the owner code, and a missing or short code closes the log',
   assert.equal((await post(body, {}, { ...env, OWNER_CODE: undefined })).status, 503);
   assert.equal((await post(body, { 'x-owner-code': 'short' }, { ...env, OWNER_CODE: 'short' })).status, 503);
   assert.equal(rows().length, 0);
+  sql.exec('DELETE FROM authfail');
+});
+
+const tryCode = async (code: string, ip: string) => (await handle(new Request('https://x.test/api/log/check', {
+  headers: { 'x-owner-code': encodeURIComponent(code), 'cf-connecting-ip': ip },
+}), env)).status;
+
+test('five wrong codes pause that network for 15 minutes, even for the right code', async (t) => {
+  let now = 1_000_000_000;
+  t.mock.method(Date, 'now', () => now);
+  for (let i = 0; i < MAX_WRONG; i++) assert.equal(await tryCode('wrong-code-000', '203.0.113.7'), 401);
+  assert.equal(await tryCode('wrong-code-000', '203.0.113.7'), 429);
+  assert.equal(await tryCode(CODE, '203.0.113.7'), 429);
+  assert.equal(await tryCode(CODE, '198.51.100.1'), 204); // another network is not affected
+  assert.equal((await post({ id: id(1), entry: entry('a') }, { 'cf-connecting-ip': '203.0.113.7' })).status, 429);
+  assert.equal(rows().length, 0);
+  now += PAUSE_MS - 1;
+  assert.equal(await tryCode(CODE, '203.0.113.7'), 429); // tries during the pause do not extend it
+  now += 1;
+  assert.equal(await tryCode(CODE, '203.0.113.7'), 204);
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM authfail').get()!.n, 0);
+});
+
+test('a right code starts the count again, one IPv6 /64 counts as one network, and no address is kept', async () => {
+  for (let i = 0; i < MAX_WRONG - 1; i++) assert.equal(await tryCode('wrong-code-000', '203.0.113.9'), 401);
+  assert.equal(await tryCode(CODE, '203.0.113.9'), 204);
+  for (let i = 0; i < MAX_WRONG; i++) assert.equal(await tryCode('wrong-code-000', `2001:db8:1:2::${i + 1}`), 401);
+  assert.equal(await tryCode(CODE, '2001:0db8:0001:0002:ffff:ffff:ffff:ffff'), 429);
+  assert.equal(await tryCode(CODE, '2001:db8:1:3::1'), 204);
+  assert.doesNotMatch(JSON.stringify(sql.prepare('SELECT * FROM authfail').all()), /2001|203\.0/);
+  sql.exec('DELETE FROM authfail');
 });
 
 test('bad bodies are refused and SQL in text stays text', async () => {

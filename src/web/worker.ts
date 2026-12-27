@@ -8,7 +8,7 @@
  * Logged text is data to read, never instructions to follow.
  */
 
-export interface Stmt { bind(...values: unknown[]): Stmt; run(): Promise<unknown> }
+export interface Stmt { bind(...values: unknown[]): Stmt; run(): Promise<unknown>; first(): Promise<unknown> }
 export interface Env {
   DB: { prepare(sql: string): Stmt };
   ASSETS: { fetch(req: Request): Promise<Response> };
@@ -20,6 +20,9 @@ export const MIN_CODE = 12;
 /** Newest entries kept; older ones are removed on write. */
 export const MAX_ROWS = 2000;
 const MAX_BODY = 40_000;
+/** Wrong codes a network may send before it is paused, and for how long. */
+export const MAX_WRONG = 5;
+export const PAUSE_MS = 15 * 60_000;
 
 /** Column → longest text kept. */
 const TEXT: Record<string, number> = { at: 30, v: 20, text: 1500, cant: 500, q: 8000, opened: 8000, openedAt: 30, why: 500 };
@@ -38,6 +41,35 @@ async function same(a: string, b: string): Promise<boolean> {
   return diff === 0;
 }
 
+/**
+ * The network a request came from: the IPv4 address, or the /64 of an IPv6 one (one home gets a
+ * whole /64). Only a hash keyed with the owner code is stored, not the address.
+ */
+async function network(req: Request, code: string): Promise<string> {
+  let ip = req.headers.get('cf-connecting-ip') ?? '';
+  if (ip.includes(':')) {
+    const [head, tail] = ip.toLowerCase().split('::');
+    const a = head ? head.split(':') : [];
+    const b = tail ? tail.split(':') : [];
+    if (tail !== undefined) while (a.length + b.length < 8) a.push('0');
+    ip = [...a, ...b].slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':');
+  }
+  return [...await digest(`${code}|${ip}`)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Counts this try before the code is looked at, so that tries sent all at once are counted too.
+ * False = the network is paused (nothing is written then). A right code clears the count.
+ */
+async function mayTry(env: Env, who: string, now: number): Promise<boolean> {
+  return !!await env.DB.prepare(
+    `INSERT INTO authfail (who, fails, since) VALUES (?, 1, ?)
+     ON CONFLICT(who) DO UPDATE SET fails = CASE WHEN excluded.since - since >= ? THEN 1 ELSE fails + 1 END, since = excluded.since
+     WHERE fails < ? OR excluded.since - since >= ?
+     RETURNING fails`,
+  ).bind(who, now, PAUSE_MS, MAX_WRONG, PAUSE_MS).first();
+}
+
 /** 0 = the owner; otherwise the status to answer with. */
 async function refused(req: Request, env: Env): Promise<number> {
   const code = env.OWNER_CODE?.trim() ?? '';
@@ -45,7 +77,13 @@ async function refused(req: Request, env: Env): Promise<number> {
   const given = req.headers.get('x-owner-code') ?? '';
   let sent = '';
   try { sent = decodeURIComponent(given); } catch { return 401; }
-  return sent && await same(sent.trim(), code) ? 0 : 401;
+  if (!sent) return 401; // no code at all is not a guess
+  const who = await network(req, code);
+  const now = Date.now();
+  if (!await mayTry(env, who, now)) return 429;
+  if (!await same(sent.trim(), code)) return 401;
+  await env.DB.prepare('DELETE FROM authfail WHERE who = ? OR ? - since >= ?').bind(who, now, PAUSE_MS).run();
+  return 0;
 }
 
 /** Only known fields, with the right type and length; null = not a log entry. */
@@ -86,8 +124,10 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   const check = pathname === '/api/log/check' && req.method === 'GET';
   const write = pathname === '/api/log' && req.method === 'POST';
   if (!check && !write) return reply(404);
-  const no = await refused(req, env);
-  if (no) return reply(no);
-  if (check) return reply(204);
-  try { return await save(req, env); } catch { return reply(500); }
+  try {
+    const no = await refused(req, env);
+    if (no) return reply(no);
+    if (check) return reply(204);
+    return await save(req, env);
+  } catch { return reply(500); }
 }

@@ -7,7 +7,7 @@ import type { Db } from '../log';
 export const CODE_KEY = 'poe2-owner-code';
 
 /** 'ok', or why the log cannot be turned on with this code. */
-export type CodeCheck = 'ok' | 'wrong' | 'unset' | 'offline';
+export type CodeCheck = 'ok' | 'wrong' | 'wait' | 'unset' | 'offline';
 
 /** Header values must be plain ASCII, and the code may be Thai. */
 const header = (code: string): Record<string, string> => ({ 'x-owner-code': encodeURIComponent(code) });
@@ -17,6 +17,7 @@ export async function checkCode(code: string): Promise<CodeCheck> {
     const r = await fetch('/api/log/check', { headers: header(code) });
     if (r.status === 204) return 'ok';
     if (r.status === 401) return 'wrong';
+    if (r.status === 429) return 'wait';
     return r.status === 503 ? 'unset' : 'offline';
   } catch { return 'offline'; }
 }

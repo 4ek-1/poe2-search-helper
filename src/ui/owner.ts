@@ -1,7 +1,7 @@
 /**
  * Website only: the owner turns the search log on for one device by typing their code. The card
- * stays hidden unless the address ends with #owner or a code is already saved, so other visitors
- * see nothing new and their searches are never stored.
+ * opens from the lock button in the settings tab or a #owner address, and shows by itself once a
+ * code is saved. A visitor without the code is never logged.
  */
 import { logEnd, useDb } from '../log';
 import { CODE_KEY, checkCode, webDb, type CodeCheck } from '../web/client';
@@ -10,6 +10,7 @@ import { $, $in } from './dom';
 const SAY: Record<CodeCheck, string> = {
   ok: 'เครื่องนี้จดบันทึกการค้นหาแล้ว',
   wrong: 'รหัสไม่ตรง ลองใหม่อีกครั้ง',
+  wait: 'ใส่รหัสผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่',
   unset: 'ยังไม่ได้ตั้ง OWNER_CODE ใน Cloudflare หรือสั้นกว่า 12 ตัว',
   offline: 'ต่อกับที่เก็บบันทึกไม่ได้ ลองใหม่อีกครั้ง',
 };
@@ -37,7 +38,20 @@ async function turnOn(code: string): Promise<void> {
 
 export function initOwner(): void {
   const saved = read();
-  const reveal = (): void => { $('ownercard').classList.remove('hidden'); };
+  const open = (on: boolean): void => {
+    $('ownercard').classList.toggle('hidden', !on);
+    $('ownerlock').setAttribute('aria-expanded', String(on));
+  };
+  const reveal = (): void => { open(true); };
+  $('ownerlock').classList.remove('hidden');
+  // the lock opens the card and closes it again; with a saved code the card stays
+  $('ownerlock').addEventListener('click', () => {
+    const show = !!read() || $('ownercard').classList.contains('hidden');
+    open(show);
+    if (!show) return;
+    $('ownercard').scrollIntoView({ block: 'center' });
+    if (!read()) $in('ownercode').focus();
+  });
   // arriving by the #owner link: open the settings tab, where the card is
   const arrive = (): void => {
     if (location.hash !== '#owner') return;

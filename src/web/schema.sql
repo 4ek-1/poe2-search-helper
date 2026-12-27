@@ -15,3 +15,9 @@ CREATE TABLE IF NOT EXISTS searchlog (
   why TEXT
 );
 CREATE INDEX IF NOT EXISTS searchlog_at ON searchlog (at);
+-- Wrong owner codes per network (a keyed hash, not the address), for the 15-minute pause.
+CREATE TABLE IF NOT EXISTS authfail (
+  who TEXT PRIMARY KEY,
+  fails INTEGER NOT NULL,
+  since INTEGER NOT NULL
+);
