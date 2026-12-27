@@ -37,8 +37,14 @@ async function turnOn(code: string): Promise<void> {
 
 export function initOwner(): void {
   const saved = read();
-  if (!saved && location.hash !== '#owner') return;
-  $('ownercard').classList.remove('hidden');
+  const reveal = (): void => { $('ownercard').classList.remove('hidden'); };
+  // arriving by the #owner link: open the settings tab, where the card is
+  const arrive = (): void => {
+    if (location.hash !== '#owner') return;
+    reveal();
+    document.querySelector<HTMLElement>('.tabs [data-tab="set"]')?.click();
+    if (!read()) $in('ownercode').focus();
+  };
   const send = (): void => {
     const code = $in('ownercode').value.trim();
     if (!code) return;
@@ -51,7 +57,8 @@ export function initOwner(): void {
     keep(''); logEnd(); useDb(null);
     show(false, 'ปิดการจดในเครื่องนี้แล้ว');
   });
-  if (saved) void turnOn(saved);
-  // arriving by the #owner link: open the settings tab, where the card is
-  if (location.hash === '#owner') document.querySelector<HTMLElement>('.tabs [data-tab="set"]')?.click();
+  if (saved) { reveal(); void turnOn(saved); }
+  arrive();
+  // adding #owner to a page that is already open does not reload it
+  window.addEventListener('hashchange', arrive);
 }

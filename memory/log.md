@@ -37,3 +37,9 @@
 - By: Claude
 - Did: เว็บเหลือบน Cloudflare Pages ที่เดียว ลบ Worker เดิมตามที่เจ้าของสั่ง (D1 `poe2-search-log` ยังอยู่) · ตัด `export default` ใน `worker.ts` ที่มีไว้ให้ Worker เดิม
 - Next: เจ้าของตั้ง `OWNER_CODE` ลองค้น และกดรับ
+
+## [2026-12-27] fix | เติม #owner แล้วการ์ดรหัสไม่ขึ้น
+- By: Claude
+- Did: `src/ui/owner.ts` ฟัง `hashchange` ด้วย (เดิมดู `#owner` แค่ตอนโหลดหน้า) แล้วเลื่อนเคอร์เซอร์ไปช่องรหัส
+- Why: เจ้าของหาที่ใส่รหัสไม่เจอ
+- Next: เจ้าของตั้ง `OWNER_CODE` ลองค้น และกดรับ
