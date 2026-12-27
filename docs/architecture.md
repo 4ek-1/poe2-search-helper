@@ -3,7 +3,7 @@
 ```
 ข้อความในช่องค้นหาด่วน
   ├─ ดูเหมือนไอเทมจากเกม? (looksLikeItem) → itemText.ts → paste.ts ─┐
-  ├─ มีคำ "คุ้มสุด"/อันดับ → ruleParser.ts (+ bestValue.ts) ──────────┤
+  ├─ จัดอันดับความสำคัญ (หรือเลือกสคริปต์) → ruleParser.ts (+ bestValue.ts) ──────────┤
   ├─ หน้าได้สิทธิ์ถาม Claude → claudeParser.ts (ชื่อไอเทมยังใช้ ruleParser) ┤
   └─ อื่นๆ → ruleParser.ts ───────────────────────────────────────────┤
 ชุดตามช่อง (kits.ts) / ชุดสำเร็จรูป (presets.ts) ──────────────────────┤

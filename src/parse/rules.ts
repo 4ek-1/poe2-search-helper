@@ -268,7 +268,7 @@ export const FILTER_NUM_RULES: readonly FilterNumRule[] = [
 ];
 
 /** Required level: "req lvl 60", "เลเวลใส่ไม่เกิน 65". Sets req_filters.lvl max. */
-export const REQ_LEVEL = /(?:req(?:uire[sd]?)?\.?\s*(?:level|lvl|lv)|level req\w*|เลเวล(?:ที่)?\s?(?:ต้อง)?ใส่(?:ได้)?|ใส่ได้(?:ที่)?\s*(?:เลเวล|lvl|lv))\s*(?:ไม่เกิน|<=?|ต่ำกว่า|under|max|สูงสุด)?\s*(\d+)/;
+export const REQ_LEVEL = /(?:req(?:uire[sd]?)?\.?\s*(?:level|lvl|lv)|level req\w*|char(?:acter)?\.? ?(?:level|lvl|lv)|เลเวล(?:ของ)?\s?ตัวละคร(?:ที่)?|เลเวลที่(?:ต้อง)?(?:ใช้|การ)|เลเวล(?:ที่)?\s?(?:ต้อง)?ใส่(?:ได้)?|ใส่ได้(?:ที่)?\s*(?:เลเวล|lvl|lv))\s*(?:ไม่เกิน|<=?|ต่ำกว่า|under|max|สูงสุด)?\s*(\d+)/;
 
 /** Item state words: [pattern, misc filter id, option]. Negative forms come first. */
 const NO = '(?:ไม่\\s?(?:เอา|ใช่)?\\s?|\\bno\\s|\\bnot\\s|non[- ]?)';

@@ -21,5 +21,4 @@
 | [leagues.md](leagues.md) | เปลี่ยนลีกเมื่อลีกใหม่เริ่ม | `src/config.ts` |
 | [testing.md](testing.md) | เทสต์ และการลองลิงก์บนเว็บจริง | `tests/*`, `scripts/test.mjs` |
 | [research.md](research.md) | สิ่งที่ศึกษาจากเว็บบิวด์และคู่มือผู้เล่น พร้อมแหล่งที่มา | — |
-| [release.md](release.md) | เวอร์ชัน CHANGELOG zip และการเผยแพร่ | `scripts/release.mjs` |
-| [web-plan.md](web-plan.md) | แผนเว็บของตัวเองบน Cloudflare และข้อต้องระวัง | — |
+| [release.md](release.md) | เวอร์ชัน CHANGELOG และการเผยแพร่ | — |

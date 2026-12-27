@@ -1,6 +1,7 @@
 import { EXAMPLES } from '../config';
 import { applyParsed } from '../parse/apply';
-import { toBest } from '../parse/bestValue';
+import { keepTyped, toBest } from '../parse/bestValue';
+import { listStats } from '../parse/listText';
 import { claudeParse, RULES_ONLY_FILTERS } from '../parse/claudeParser';
 import { loadMods, looksLikeItem, splitItemText } from '../parse/itemText';
 import { pastedRequest } from '../parse/paste';
@@ -56,7 +57,7 @@ export async function doParse(): Promise<void> {
       const { item, extra } = splitItemText(text);
       const { req, note } = pastedRequest(item, extra);
       const n = applyAndShow(req);
-      setStatus(n ? `${note}${bestTip(!!ruleParse(extra).best)} กดเปิดเว็บเทรดด้านล่างได้เลย` : 'อ่านไอเทมไม่ออก ลองก๊อปใหม่ด้วย Ctrl+Alt+C', !n);
+      setStatus(n ? `สคริปต์อ่านไอเทมแล้ว · ${note}${bestTip(!!ruleParse(extra).best)} กดเปิดเว็บเทรดด้านล่างได้เลย` : 'อ่านไอเทมไม่ออก ลองก๊อปใหม่ด้วย Ctrl+Alt+C', !n);
       logSearch({ src: 'item', how: 'item', text, ok: !!n, q: query() });
     } catch {
       setStatus('โหลดข้อมูลม็อดไม่ได้ ลองรีเฟรชหน้า', true);
@@ -64,14 +65,14 @@ export async function doParse(): Promise<void> {
     } finally { busy = false; snap(); }
     return;
   }
-  // best value / priorities: the built-in rules weigh the stats the same way every time
   const rules = ruleParse(text);
-  const weighted = (rules.best || rules.ranks?.length) && rules.groups?.some((g) => g.type === 'weight2');
+  // only ranked priorities stay with the script: it weighs them the same way every time
+  const weighted = !!rules.ranks?.length && !!rules.groups?.some((g) => g.type === 'weight2');
   const sample = bot();
   if (sample && !weighted) {
     busy = true;
     $<HTMLButtonElement>('parse').disabled = true;
-    setStatus('กำลังอ่านความต้องการ...');
+    setStatus('บอทกำลังอ่านความต้องการ... รอสักครู่');
     try {
       const p = await claudeParse(sample, text);
       // names ("Kaom's Heart", "Divine Orb") are matched against the item list
@@ -84,6 +85,11 @@ export async function doParse(): Promise<void> {
         const own = named.filters?.[k];
         if (own) (p.filters ||= {})[k] = own;
       }
+      // stat lines typed in the site's own words are used as typed
+      keepTyped(p, listStats(text));
+      // a level limit the words plainly state is kept even if the bot missed it
+      const lvl = named.filters?.['req_filters.lvl'];
+      if (lvl) (p.filters ||= {})['req_filters.lvl'] = lvl;
       if (named.best) toBest(p);
       // endgame keys come from the built-in words, which know the trade site's own key types
       if (named.category && (!p.category || /^(map|sanctum)/.test(named.category))) p.category = named.category;
@@ -110,12 +116,13 @@ export async function doParse(): Promise<void> {
     }
   } else {
     const n = applyAndShow(rules);
-    const how = weighted
-      ? (rules.ranks?.length ? 'ผลรวมถ่วงน้ำหนักตามอันดับ (อันดับ 1 นับมากสุด)' : 'ผลรวมคุ้มสุด ทุกสเตตัสนับเท่ากันเมื่อได้ค่าดี')
-      : 'สคริปต์อ่านแล้ว';
+    // always say the script read it, and why when the bot is the chosen reader
+    const who = noBot() ? `${noBot()} สคริปต์อ่านแทน`
+      : sample ? 'สคริปต์อ่านแล้ว (คำขอแบบจัดอันดับใช้สคริปต์เสมอ)' : 'สคริปต์อ่านแล้ว';
     const single = st.groups.some((g) => g.type === 'weight2' && g.rows.length === 1);
-    const missed = noBot() ? `${noBot()} สคริปต์อ่านแทน · ` : '';
-    setStatus(n ? `${missed}${single ? 'ใส่ผลรวมของค่าที่เล็งให้แล้ว' : how}${bestTip(!!rules.best)} กดเปิดเว็บเทรดด้านล่างได้เลย` : 'ยังจับสเตตัสไม่ได้ ลองเขียนชื่อสเตตัสให้ชัดขึ้น หรือเพิ่มเองที่แท็บสเตตัส', !n);
+    const how = weighted ? ' · ผลรวมถ่วงน้ำหนักตามอันดับ (อันดับ 1 นับมากสุด)'
+      : single ? ' · ใส่ผลรวมของค่าที่เล็งให้แล้ว' : '';
+    setStatus(n ? `${who}${how}${bestTip(!!rules.best)} กดเปิดเว็บเทรดด้านล่างได้เลย` : 'ยังจับสเตตัสไม่ได้ ลองเขียนชื่อสเตตัสให้ชัดขึ้น หรือเพิ่มเองที่แท็บสเตตัส', !n);
     logSearch({ src: 'typed', how: 'rules', text, ok: !!n, q: query() });
     if (n) remember(text);
     snap();

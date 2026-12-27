@@ -12,6 +12,7 @@
 | kits.test.ts | ทุกช่อง × ทุกสไตล์ อ้างสเตตัสจริงและสร้างลิงก์ได้ |
 | examples.test.ts | ตัวอย่างคำค้นในหน้าทุกอันแปลงได้ |
 | query.test.ts / state.test.ts | JSON ลิงก์ / สถานะและ localStorage |
+| list.test.ts | รายการ Required / Optional จากเว็บบิลด์ และเลเวลที่ไม่ใช่ราคา |
 | web.test.ts | Worker ของเว็บ (กับ SQLite จริง) และการส่งบันทึกจากหน้า |
 | words.test.ts | คำและฟิลเตอร์ที่เพิ่มใน 2.7.0 |
 | site.test.ts | ชื่อและสเตตัสที่เว็บเทรดสะกดต่างหรือไม่รับ |

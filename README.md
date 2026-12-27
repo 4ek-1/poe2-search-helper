@@ -47,7 +47,6 @@ npm run check        # typecheck + เทสต์ทั้งหมด + build 
 npm run build        # สร้าง dist/index.html + dist/stats.json + dist/items.json + dist/mods.json
 npm run watch        # build ใหม่อัตโนมัติ
 npm test             # เทสต์ (node:test, tests/*.test.ts)
-npm run release      # ทำ zip ทั้งโปรเจกต์ → releases/poe2-search-helper-v{version}.zip
 ```
 
 ดูหน้าในเครื่อง: `python3 -m http.server -d dist` แล้วเปิด http://localhost:8000 (ต้องผ่านเซิร์ฟเวอร์ เพราะหน้าโหลดไฟล์ JSON ด้วย fetch)
@@ -96,7 +95,6 @@ data/
 scripts/
   build.mjs            esbuild รวมเป็นหน้าเดียว + คัดลอก JSON ไป dist/
   test.mjs             รันเทสต์
-  release.mjs          ทำ zip ตามเวอร์ชัน
   build_stats.py       สร้าง stats.json และ mods.json จากข้อมูล Exiled Exchange 2
   build_items.py       สร้าง items.json
 tests/                 เทสต์ทั้งหมด + fixtures/ee2-items.json (ข้อความไอเทมจริง 29 ชิ้น)
@@ -110,11 +108,9 @@ dist/                  หน้าเว็บที่ build แล้ว (ไ
 3. อัปเดตเอกสาร: README (ถ้าความสามารถหรือโครงสร้างเปลี่ยน) และไฟล์ใน `docs/` ที่เกี่ยวข้อง และจดลง `memory/log.md` กับ `memory/index.md`
 4. เพิ่มหัวข้อใหม่บนสุดของ `CHANGELOG.md` และเพิ่ม `version` ใน `package.json`
    (แก้เล็ก/แก้บั๊ก: เลขท้าย 2.1.0 → 2.1.1; ฟีเจอร์ใหม่: เลขกลาง → 2.2.0; เปลี่ยนโครงใหญ่: เลขหน้า → 3.0.0)
-5. **รอเจ้าของโปรเจกต์อนุมัติก่อน** แล้วค่อย `npm run release` → ได้ `releases/poe2-search-helper-v{version}.zip` แล้ว **เก็บแค่ zip ล่าสุด**: สคริปต์จะบอกรายชื่อ zip เก่าที่ต้องลบ ใช้ `-- --prune` ให้ลบเองได้
+5. **รอเจ้าของโปรเจกต์อนุมัติก่อน** แล้วค่อย commit และ push ขึ้น `main` (เว็บ https://poe2-search-helper.pages.dev อัปเดตทันที ดู `docs/web.md`)
 
-6. เผยแพร่ `dist/` ไปที่ host (แผนเว็บของตัวเอง: `docs/web-plan.md`)
-
-ย้อนกลับเวอร์ชันเก่า: ใช้ประวัติ git
+ไม่ทำไฟล์ zip แล้ว: รุ่นเก่าอยู่ในประวัติ git ย้อนกลับจากตรงนั้น
 
 ## ลิงก์ที่สร้าง (สรุป)
 

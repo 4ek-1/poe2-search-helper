@@ -1,7 +1,7 @@
 /**
  * Settings: who reads a typed request. The bot (Claude, through the page's `sample` capability,
  * on the viewer's own usage) or the built-in script (runs on this device). The bot is the
- * default; "best"/priority requests and pasted items always go to the script (ui/request).
+ * default; only ranked-priority requests and pasted game items go to the script (ui/request).
  * The choice is kept on this device (state.ts save).
  */
 import type { SampleFn } from '../parse/claudeParser';
@@ -39,7 +39,7 @@ export function noBot(): string {
 /** What the card under the two choices says. */
 export function readerNote(): string {
   if (st.reader === 'script') return 'สคริปต์อ่านในเครื่อง ตอบทันที ไม่ใช้โควตา Claude';
-  if (sample) return 'บอทอ่านประโยคยาวได้ดีกว่า ใช้โควตา Claude ของคนที่เปิดหน้า คำขอแบบคุ้มสุด อันดับ และไอเทมที่วาง ใช้สคริปต์เสมอ';
+  if (sample) return 'บอทอ่านประโยคยาวได้ดีกว่า ใช้โควตา Claude ของคนที่เปิดหน้า คำขอแบบจัดอันดับความสำคัญ และไอเทมที่ก๊อปจากเกม ใช้สคริปต์เสมอ';
   return host === 'wait' ? 'กำลังเช็กว่าเรียกบอทได้ไหม ระหว่างนี้ใช้สคริปต์' : 'ตอนนี้หน้านี้เรียกบอทไม่ได้ จึงใช้สคริปต์อ่านแทน';
 }
 

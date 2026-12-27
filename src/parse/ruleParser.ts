@@ -1,6 +1,7 @@
 import { matchItem, norm } from '../items/items';
 import type { ParsedRequest, ParsedStat } from '../types';
 import { weightedGroup } from './bestValue';
+import { parseList } from './listText';
 import {
   BEST_VALUE, CHAIN, FOCUS_AFTER, FOCUS_BEFORE, IN_ORDER, RANK_LIST, RANK_MARK, RANK_WORDS,
   CATEGORY_RULES, COLLAPSE, COUNT_MARKERS, CURRENCY_WORDS, EACH_MIN, FILTER_NUM_RULES, INDEXED_OPTIONS,
@@ -12,6 +13,8 @@ import {
 const NUM = '(\\d+(?:\\.\\d+)?)';
 const PRICE_BEFORE = new RegExp(
   '(?:ไม่เกิน|ต่ำกว่า|ไม่ถึง|under|below|max(?:imum)?|budget|งบ|ราคา(?:ไม่เกิน|สูงสุด)?|<=?)\\s*' + NUM + '\\s*([a-zก-๙]+)?');
+const PRICE_NAMED = new RegExp(
+  '(?:ราคา|งบ|budget|price)\\s*(?:ไม่เกิน|ต่ำกว่า|ไม่ถึง|สูงสุด|under|below|max(?:imum)?|<=?)?\\s*' + NUM + '\\s*([a-zก-๙]+)?');
 const PRICE_AFTER = new RegExp(
   NUM + '\\s*(div(?:ine)?s?|ดิไวน์?|ดีไวน์|ดิฟ|ดิว|ดิ|ex(?:alt(?:ed|s)?)?|เอ็กซ์?ซอล\\S*|เอ็กซ์?ซ่า|เอ็กซ์?)(?![a-z])');
 const PRICE_MIN = new RegExp('(?:ราคา)?(?:ตั้งแต่|ขั้นต่ำ|at least|from|min(?:imum)? price)\\s*' + NUM + '\\s*(div(?:ine)?s?|ดิไวน์?|ex(?:alt(?:ed|s)?)?|เอ็กซ์?)(?![a-z])');
@@ -42,6 +45,14 @@ const dist = (a: { s: number; e: number }, b: { s: number; e: number }) =>
  * so the order of the steps below matters.
  */
 export function ruleParse(text: string): ParsedRequest {
+  // a "Required / Optional" list from a build site has its own shape
+  const list = parseList(text, (around) => {
+    const w = ruleParse(around);
+    // "ผลรวม" around a list asks for the sum even though the words name no stats
+    if (SUM_MARKER.test(around.toLowerCase())) w.best = true;
+    return w;
+  });
+  if (list) return list;
   let t = ' ' + [...ENDGAME_SPELLING, ...SPELLING].reduce((x, [re, to]) => x.replace(re, to), norm(text).replace(/[，、]/g, ',')) + ' ';
   // on boots a bare "ความเร็ว" is movement speed
   if (BOOTS.test(t)) t = t.replace(BARE_SPEED, 'ความเร็วเคลื่อนที่');
@@ -116,7 +127,7 @@ export function ruleParse(text: string): ParsedRequest {
     out.price_min = +pm[1];
     for (const [re, v] of CURRENCY_WORDS) if (re.test(pm[2])) out.currency = v;
   }
-  const m = t.match(PRICE_BEFORE) || t.match(PRICE_AFTER);
+  const m = t.match(PRICE_NAMED) || t.match(PRICE_BEFORE) || t.match(PRICE_AFTER);
   if (m && m.index !== undefined) {
     out.price_max = +m[1];
     const c = (m[2] || '').trim();

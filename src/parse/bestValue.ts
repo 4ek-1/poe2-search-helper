@@ -86,7 +86,15 @@ function strip(s: WStat, weight: number): ParsedStat {
  * turn them into the sum the words ask for. One stat: a sum of just that stat.
  */
 export function toBest(p: ParsedRequest): void {
-  if (!p.stats.length || p.groups?.some((g) => g.type === 'weight' || g.type === 'weight2')) return;
+  if (p.groups?.some((g) => g.type === 'weight' || g.type === 'weight2')) return;
+  // the reader already split the request (must-have + "at least N"): keep that, add a sum to sort by
+  const grouped = (p.groups ?? []).filter((g) => g.type === 'count' || g.type === 'and').flatMap((g) => g.stats);
+  if (grouped.length) {
+    p.groups!.push({ ...weightedGroup([...p.stats, ...grouped]), min: null });
+    p.best = true;
+    return;
+  }
+  if (!p.stats.length) return;
   const [first] = p.stats;
   const { min, max: _max, ...rest } = first;
   const group: ParsedGroup = p.stats.length === 1
@@ -95,6 +103,28 @@ export function toBest(p: ParsedRequest): void {
   p.groups = [group, ...(p.groups ?? [])];
   p.stats = [];
   p.best = true;
+}
+
+/**
+ * A stat the person typed in the site's own words wins over the reader's look-alike
+ * ("total Resistance" typed, "total Elemental Resistance" picked).
+ */
+export function keepTyped(p: ParsedRequest, typed: ParsedStat[]): void {
+  if (!typed.length) return;
+  const rows = [...p.stats, ...(p.groups ?? []).flatMap((g) => g.stats)];
+  const used = new Set(rows.map((s) => s.key));
+  const own = new Set(typed.map((t) => t.key));
+  const swap = new Map<number, ParsedStat>();
+  for (const row of rows) {
+    const k = row.key;
+    if (typeof k !== 'number' || own.has(k) || swap.has(k)) continue;
+    const missing = typed.filter((t) => !used.has(t.key) && sameStat(t, k));
+    if (missing.length === 1) swap.set(k, missing[0]);
+  }
+  for (const row of rows) {
+    const t = typeof row.key === 'number' ? swap.get(row.key) : undefined;
+    if (t) { row.key = t.key; row.type = t.type; }
+  }
 }
 
 /** Same stat or the same family (any resistance → total elemental resistance, life → life). */

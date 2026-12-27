@@ -43,3 +43,9 @@
 - Did: `src/ui/owner.ts` ฟัง `hashchange` ด้วย (เดิมดู `#owner` แค่ตอนโหลดหน้า) แล้วเลื่อนเคอร์เซอร์ไปช่องรหัส
 - Why: เจ้าของหาที่ใส่รหัสไม่เจอ
 - Next: เจ้าของตั้ง `OWNER_CODE` ลองค้น และกดรับ
+
+## [2026-12-27] release | 2.8.2 ขึ้น GitHub และเลิกทำ zip
+- By: Claude
+- Did: อ่านรายการ Required/Optional, บอทใช้สเตตัสตามที่พิมพ์, แก้เลเวลถูกอ่านเป็นราคา · เอา `scripts/release.mjs` และ `docs/web-plan.md` ออก
+- Why: เจ้าของให้อัปขึ้น และไม่ให้ทำ zip อีก
+- Next: เจ้าของตั้ง `OWNER_CODE` ลองเว็บ

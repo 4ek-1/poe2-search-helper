@@ -28,7 +28,7 @@ function prompt(text: string): string {
 Request: """${text}"""
 
 Item names (uniques, base types, currency, gems) are handled by the page; do not put them in stats.
-Steps: call search_stats for each stat the request mentions (try another wording if nothing fits). Prefer pseudo "total" stats for life, mana, energy shield, resistances and attributes. Prefer non-local stats unless the item is a weapon/armour and the stat is a local item property. "+2 spell" means "+# to Level of all Spell Skills". A bare number next to a stat is the minimum.
+Steps: call search_stats for each stat the request mentions (try another wording if nothing fits). Prefer pseudo "total" stats for life, mana, energy shield, resistances and attributes. When the request writes a stat in the trade site's own words, use exactly that stat: "+#% total Resistance" counts chaos too and is not "total Elemental Resistance". Prefer non-local stats unless the item is a weapon/armour and the stat is a local item property. "+2 spell" means "+# to Level of all Spell Skills". A bare number next to a stat is the minimum.
 Then answer with ONLY one JSON object, no prose:
 {"category": one of [${CAT_IDS.join(', ')}] or null,
  "rarity": "rare"|"unique"|"magic"|"normal"|"nonunique"|null,
@@ -46,6 +46,8 @@ where STAT = {"key": number from search_stats, "type": "pseudo"|"explicit"|"impl
 - weight2: a weighted sum, e.g. "resistances plus life total 150" = weight2 group min 150, each stat weight 1 (use other weights when asked). Prefer weight2 over weight.
 - not: stats the item must not have ("no chaos res", "ไม่เอา ...").
 - if: stats that are optional but must be in range when present.
+A character level limit ("เลเวลตัวละครไม่เกิน 26", "level req 26") is the req_filters.lvl max, never a price.
+A pasted list headed "Required" / "Optional" (a build site's filters): put every Required stat in "stats"; "≥ 1" is its minimum, "Local" means the local stat, "Pseudo" the pseudo type. Optional stats are not required: when the request asks for at least N of them all, put them in a count group with min N minus the number of Required stats; for "ผลรวม"/sum add a weight2 group with min null over all listed stats.
 Set a filter, price, rarity or ilvl only when the request itself asks for it; never add one as a guess.
 The page handles these by itself, so do not add them and do not mention them in note_th: seller mode (instant buyout "ซื้อทันที", in person), price with note, one item per seller, sorting and "best value".
 Allowed filter keys: ${filterList()}. Use filters for weapon DPS/pDPS/eDPS, armour/evasion/ES on the item, quality, rune sockets, required level/attributes (usually max), corrupted/identified/fractured/mirrored state ("true"/"false"), listed within (trade_filters.indexed), and waystone tier/pack size/IIR (map_filters).`;
