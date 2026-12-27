@@ -110,6 +110,7 @@ pre{white-space:pre-wrap;word-break:break-all;font:12px/1.45 ui-monospace,Consol
 #ownercard input:disabled,#ownercard button.wide:disabled{opacity:.45;cursor:default}
 .legal{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;text-align:center}
 .legal p{margin:0 0 6px}
+.appver{margin:0;color:var(--mute);font-size:13px;text-align:center}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .filters{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
 .filters details{margin-top:0;padding:12px 0}

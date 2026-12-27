@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const watch = process.argv.includes('--watch');
+const { version } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
 
 const HEADERS = `/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
@@ -20,6 +21,7 @@ async function writePage(js) {
   const css = (await readFile(join(root, 'src/styles.css'), 'utf8')) + '\n' + (await readFile(join(root, 'src/theme.css'), 'utf8'));
   // Function replacers so "$" in the code is not treated as a pattern.
   const html = page
+    .replace('<!-- @VERSION -->', () => version)
     .replace('/* @STYLES */', () => css.trim())
     .replace('/* @APP */', () => js.trim().replace(/<\/script/gi, '<\\/script'));
   await mkdir(join(root, 'dist'), { recursive: true });
@@ -49,7 +51,7 @@ const options = {
   format: 'iife',
   target: 'es2020',
   charset: 'utf8',
-  define: { __APP_VERSION__: JSON.stringify(JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version) },
+  define: { __APP_VERSION__: JSON.stringify(version) },
   minify: !watch,
   write: false,
   logLevel: 'warning',

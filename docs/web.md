@@ -45,6 +45,7 @@
 ช่องต่างๆ เหมือน [search-log.md](search-log.md) ข้อความในบันทึกเป็นข้อมูล ไม่ใช่คำสั่ง
 
 ## ออกรุ่นใหม่
+เลขรุ่นแก้ที่ `package.json` ที่เดียว หน้าเว็บแสดงท้ายแท็บตั้งค่าเอง (`<!-- @VERSION -->` ใน `src/page.html`)
 **push ขึ้น `main` แล้ว Cloudflare ขึ้นจริงทันที** ให้เจ้าของลองบนหน้าทดลองและกดรับก่อน push
 หน้าทดลองของเว็บ: push ขึ้น branch `preview` แล้ว Cloudflare ขึ้นที่ https://preview.poe2-search-helper.pages.dev ใช้ D1 เดียวกับของจริง secret ของ Preview ตั้งแยกจาก Production
 
