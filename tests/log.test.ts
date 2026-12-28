@@ -1,4 +1,4 @@
-// The search log: only the owner's searches are stored, one document per search.
+// The search log on the claude.ai page: only the owner's searches are stored, one document per search.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ let made = 0;
 const host = (owner: boolean) => async (cap: string): Promise<unknown> => cap === 'user'
   ? { isOwner: async () => owner }
   : { collection: (p: string) => ({ doc: () => { const id = `${p}/${++made}`; return { set: async (d: Record<string, unknown>) => { writes.push({ id, data: d }); } }; } }) };
-const settle = () => new Promise((r) => setTimeout(r, 0));
+const settle = () => new Promise((r) => setTimeout(r, 5));
 
 test('not the owner: nothing is stored', async () => {
   assert.equal(await initLog(host(false)), false);

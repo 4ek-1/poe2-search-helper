@@ -1,83 +1,86 @@
 /**
- * Website only: the owner turns the search log on for one device by typing their code. A padlock
+ * Website only: makes one device the owner's. The card shows when the site is opened with #owner
+ * (or /owner) and on a device that already is the owner's; other visitors never see it. The code is
+ * typed once and traded for a pass that this device keeps, also at the normal address. A padlock
  * next to the code box locks the box and its buttons, so nobody types or sends a code again by
- * accident; it locks by itself once a code is accepted. A visitor without the code is never logged.
+ * accident; it locks by itself once a code is accepted.
  */
-import { logEnd, useDb } from '../log';
-import { CODE_KEY, checkCode, webDb, type CodeCheck } from '../web/client';
+import { checkCode, type CodeCheck, forget, isOwner, leaveOwner, ownerPassOk, read, write } from '../web/client';
 import { $, $in } from './dom';
+import { onLane, refresh } from './tracking';
 
 const SAY: Record<CodeCheck, string> = {
-  ok: 'เครื่องนี้จดบันทึกการค้นหาแล้ว',
+  ok: 'เครื่องนี้ใช้ฐานของเจ้าของแล้ว กลับไปลิงก์ปกติก็ยังจำ',
   wrong: 'รหัสไม่ตรง ลองใหม่อีกครั้ง',
   wait: 'ใส่รหัสผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่',
   unset: 'ยังไม่ได้ตั้ง OWNER_CODE ใน Cloudflare หรือสั้นกว่า 12 ตัว',
-  offline: 'ต่อกับที่เก็บบันทึกไม่ได้ ลองใหม่อีกครั้ง',
-};
-
-const read = (): string => { try { return localStorage.getItem(CODE_KEY) ?? ''; } catch { return ''; } };
-const keep = (code: string): void => {
-  try { if (code) localStorage.setItem(CODE_KEY, code); else localStorage.removeItem(CODE_KEY); } catch { /* private mode */ }
+  offline: 'ต่อกับเว็บไม่ได้ ลองใหม่อีกครั้ง',
 };
 
 export const LOCK_KEY = 'poe2-owner-lock';
-const readLock = (): boolean => { try { return localStorage.getItem(LOCK_KEY) === '1'; } catch { return false; } };
+/** Versions before 3.1 kept the code itself here. */
+export const OLD_CODE_KEY = 'poe2-owner-code';
+const locked = (): boolean => read(LOCK_KEY) === '1';
 
-function setLock(locked: boolean): void {
-  try { if (locked) localStorage.setItem(LOCK_KEY, '1'); else localStorage.removeItem(LOCK_KEY); } catch { /* private mode */ }
-  $in('ownercode').disabled = locked;
-  $<HTMLButtonElement>('ownersave').disabled = locked;
-  $<HTMLButtonElement>('owneroff').disabled = locked;
+function setLock(on: boolean): void {
+  write(LOCK_KEY, on ? '1' : null);
+  $in('ownercode').disabled = on;
+  $<HTMLButtonElement>('ownersave').disabled = on;
+  $<HTMLButtonElement>('owneroff').disabled = on;
   const lock = $('ownerlock');
-  lock.setAttribute('aria-pressed', String(locked));
-  const label = locked ? 'ปลดล็อกช่องรหัส' : 'ล็อกช่องรหัส';
+  lock.setAttribute('aria-pressed', String(on));
+  const label = on ? 'ปลดล็อกช่องรหัส' : 'ล็อกช่องรหัส';
   lock.setAttribute('aria-label', label);
   lock.setAttribute('title', label);
-  lock.querySelector('use')?.setAttribute('href', locked ? '#i-lock' : '#i-unlock');
+  lock.querySelector('use')?.setAttribute('href', on ? '#i-lock' : '#i-unlock');
 }
 
-function show(on: boolean, note: string): void {
-  $('ownernote').textContent = note;
-  $('ownersave').classList.toggle('hidden', on);
-  $('owneroff').classList.toggle('hidden', !on);
-  $('logline').classList.toggle('hidden', !on);
+const asked = (): boolean => location.hash === '#owner';
+function show(note?: string): void {
+  $('ownercard').classList.toggle('hidden', !asked() && !isOwner());
+  $('ownersave').classList.toggle('hidden', ownerPassOk());
+  $('owneroff').classList.toggle('hidden', !isOwner());
+  if (note !== undefined) $('ownernote').textContent = note;
 }
 
-async function turnOn(code: string, typed = false): Promise<void> {
+async function enter(code: string, typed: boolean): Promise<void> {
   const result = await checkCode(code);
-  // a saved code survives a network problem; a refused one is dropped
-  if (result === 'ok') keep(code);
-  else if (result === 'wrong') keep('');
-  useDb(result === 'ok' ? webDb(code) : null);
-  show(result === 'ok', SAY[result]);
-  if (typed && result === 'ok') setLock(true);
-  else if (result === 'wrong') setLock(false); // the saved code was refused: let them type the new one
+  if (!typed && result !== 'offline' && result !== 'wait') write(OLD_CODE_KEY, null); // traded, or no longer right
+  if (result === 'ok') setLock(true);
+  if (typed || result === 'ok') show(SAY[result]);
+  if (result === 'ok') refresh();
 }
 
 export function initOwner(): void {
-  const saved = read();
-  $('ownercard').classList.remove('hidden');
-  setLock(readLock());
-  $('ownerlock').addEventListener('click', () => setLock(!readLock()));
-  // arriving by the #owner link: open the settings tab, where the card is
+  // poe2-search-helper.pages.dev/owner is the same page
+  if (location.pathname.replace(/\/$/, '') === '/owner') history.replaceState(null, '', '/#owner');
+  setLock(locked());
+  onLane(() => { show(isOwner() && !ownerPassOk() ? 'รหัสเจ้าของใช้ไม่ได้แล้ว ใส่รหัสใหม่' : undefined); });
+  show(ownerPassOk() ? SAY.ok : isOwner() ? 'รหัสเจ้าของใช้ไม่ได้แล้ว ใส่รหัสใหม่' : '');
+  $('ownerlock').addEventListener('click', () => setLock(!locked()));
   const arrive = (): void => {
-    if (location.hash !== '#owner') return;
+    show();
+    if (!asked()) return;
     document.querySelector<HTMLElement>('.tabs [data-tab="set"]')?.click();
-    if (!read() && !readLock()) $in('ownercode').focus();
+    $('ownercard').scrollIntoView({ block: 'center' });
+    if (!isOwner() && !locked()) $in('ownercode').focus();
   };
   const send = (): void => {
     const code = $in('ownercode').value.trim();
-    if (!code || readLock()) return;
+    if (!code || locked()) return;
     $in('ownercode').value = '';
-    void turnOn(code, true);
+    void enter(code, true);
   };
   $('ownersave').addEventListener('click', send);
   $('ownercode').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); send(); } });
   $('owneroff').addEventListener('click', () => {
-    keep(''); logEnd(); useDb(null);
-    show(false, 'ปิดการจดในเครื่องนี้แล้ว');
+    leaveOwner();
+    forget(); // what still waited was the owner's: it does not go to the public database
+    show('เลิกใช้ฐานของเจ้าของในเครื่องนี้แล้ว');
+    refresh();
   });
-  if (saved) void turnOn(saved);
+  const old = read(OLD_CODE_KEY);
+  if (old) void enter(old, false);
   arrive();
   // adding #owner to a page that is already open does not reload it
   window.addEventListener('hashchange', arrive);

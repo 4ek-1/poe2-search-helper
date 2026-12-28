@@ -17,7 +17,8 @@
 | [design.md](design.md) | ธีม 8 บิต กฎหน้าตา สี ฟอนต์ ภาพเคลื่อนไหว | `src/theme.css` |
 | [visual-check.md](visual-check.md) | ถ่ายภาพจอด้วย headless Chromium เช็คทีละหน้า | `scripts/visual/` |
 | [ui.md](ui.md) | หน้าเว็บ แท็บ สไตล์ การเพิ่มส่วนใหม่ | `src/page.html`, `src/styles.css`, `src/ui/*` |
-| [web.md](web.md) | เว็บของตัวเองบน Cloudflare: ตั้งค่า บันทึกการค้นหา ความปลอดภัย | `wrangler.jsonc`, `src/web/*`, `src/ui/owner.ts` |
+| [web.md](web.md) | เว็บของตัวเองบน Cloudflare: ตั้งค่า บันทึกการค้นหา ฟีดแบ็ก สองฐาน เช็กบอท ลิมิต ความปลอดภัย | `wrangler.jsonc`, `src/web/*`, `src/ui/{tracking,botcheck,contact,owner}.ts` |
+| [drive-backup.md](drive-backup.md) | ดึงบันทึกลง Google Drive รายวันแล้วลบเฉพาะที่ดึง | `scripts/google/Code.gs` |
 | [leagues.md](leagues.md) | เปลี่ยนลีกเมื่อลีกใหม่เริ่ม | `src/config.ts` |
 | [testing.md](testing.md) | เทสต์ และการลองลิงก์บนเว็บจริง | `tests/*`, `scripts/test.mjs` |
 | [research.md](research.md) | สิ่งที่ศึกษาจากเว็บบิวด์และคู่มือผู้เล่น พร้อมแหล่งที่มา | — |

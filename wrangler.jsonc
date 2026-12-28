@@ -1,10 +1,14 @@
-// The website on Cloudflare Pages: the built page in dist/ plus the owner's search log (docs/web.md).
-// The owner code is NOT here: set OWNER_CODE as a secret in the Cloudflare dashboard.
+// The website on Cloudflare Pages: the built page in dist/ plus the search log (docs/web.md).
+// Secrets are NOT here: OWNER_CODE and TURNSTILE_SECRET are set in the Cloudflare dashboard.
+// DB = the owner's own searches and feedback, PUBDB = everybody else's.
+// TURNSTILE_SITEKEY is the public key of the Turnstile widget; empty = the public lane is off.
 {
   "name": "poe2-search-helper",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-12-01",
+  "vars": { "TURNSTILE_SITEKEY": "0x4AAAAAAHF6vqKSivULBUWN" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "poe2-search-log", "database_id": "2c8b67d0-8b1a-4616-9894-c10677f08bd2" }
+    { "binding": "DB", "database_name": "poe2-search-log", "database_id": "2c8b67d0-8b1a-4616-9894-c10677f08bd2" },
+    { "binding": "PUBDB", "database_name": "poe2-search-public", "database_id": "c4a2791f-ff4a-42b6-841d-c2bd770513cd" }
   ]
 }

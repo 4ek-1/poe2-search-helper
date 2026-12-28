@@ -72,6 +72,7 @@
 <button class="ghost iconbtn2" id="clear" aria-label="ล้าง" title="ล้าง"><svg class="ico"><use href="#i-x"/></svg></button>
 </div>
 <p class="note pastenote">ก๊อปไอเทมในเกมด้วย Ctrl+C แล้วกด <b>วาง</b> หน้าจะค้นหาให้เลย ถ้าวางไม่ได้ ให้กดค้างในช่องแล้วเลือก "วาง"</p>
+<p class="note pastenote hidden" id="lognote">คำค้นถูกจดไว้ปรับปรุงตัวช่วย อย่าพิมพ์ข้อมูลส่วนตัว</p>
 </div>
 </div>
 <div class="res">
@@ -167,12 +168,27 @@
 </div>
 <p class="note" id="readernote"></p>
 </div>
+<div class="card hidden" id="senddatacard">
+<h3><svg class="ico"><use href="#i-scroll"/></svg>ส่งข้อมูลการค้นหา</h3>
+<div class="seg two" id="senddata" role="radiogroup" aria-label="ส่งข้อมูลการค้นหา">
+<button type="button" role="radio" data-send="on">ส่ง</button>
+<button type="button" role="radio" data-send="off">ไม่ส่ง</button>
+</div>
+<p class="note" id="senddatanote" role="status"></p>
+</div>
+<div class="card hidden" id="contactcard">
+<h3><svg class="ico"><use href="#i-chest"/></svg>ส่งฟีดแบ็ก</h3>
+<label for="contacttext">อยากให้เพิ่มหรือแก้ตรงไหน</label>
+<textarea id="contacttext" rows="3" maxlength="1000" placeholder="เช่น อยากให้มีชุดสำเร็จรูปของเข็มขัด"></textarea>
+<button type="button" id="contactsend" class="wide">ส่งฟีดแบ็ก</button>
+<p class="note" id="contactnote" role="status">ไม่ต้องใส่ชื่อหรือข้อมูลส่วนตัว</p>
+</div>
 <div class="card hidden" id="ownercard">
-<h3><svg class="ico"><use href="#i-clock"/></svg>บันทึกการค้นหา (เฉพาะเจ้าของ)</h3>
+<h3><svg class="ico"><use href="#i-lock"/></svg>เครื่องของเจ้าของ</h3>
 <label for="ownercode">รหัสเจ้าของ</label>
 <div class="coderow"><input id="ownercode" type="password" autocomplete="current-password"><button type="button" id="ownerlock" class="iconbtn2" aria-label="ล็อกช่องรหัส" title="ล็อกช่องรหัส" aria-pressed="false"><svg class="ico"><use href="#i-unlock"/></svg></button></div>
-<button type="button" id="ownersave" class="wide">เปิดการจดในเครื่องนี้</button>
-<button type="button" id="owneroff" class="wide hidden">ปิดการจดในเครื่องนี้</button>
+<button type="button" id="ownersave" class="wide">ใช้ฐานของเจ้าของในเครื่องนี้</button>
+<button type="button" id="owneroff" class="wide hidden">เลิกใช้ฐานของเจ้าของในเครื่องนี้</button>
 <p class="note" id="ownernote" role="status"></p>
 </div>
 <div class="card">
@@ -184,6 +200,8 @@
 <p class="appver">เวอร์ชัน <!-- @VERSION --></p>
 </section>
 
+<div class="botbox hidden" id="botbox"><p class="note">เช็กว่าไม่ใช่บอท ครั้งเดียวแล้วจำเครื่องไว้ ไม่ผ่านก็ยังค้นหาได้</p><div id="botwidget"></div><button type="button" class="linkbtn" id="botlater">ไว้ก่อน</button></div>
+
 <footer class="legal">
 <p>สร้างลิงก์ค้นหาบนเว็บเทรดเท่านั้น ไม่เล่นแทน ไม่ซื้อขายแทน ไม่แตะตัวเกม</p>
 <p lang="en">Only builds trade-site search links. It doesn't play, buy or sell for you, or touch the game.</p>
@@ -191,6 +209,11 @@
 </footer>
 
 </main>
+
+<div class="strip hidden" id="firstnote" role="status">
+<p class="note">เว็บนี้จดคำค้นไว้ปรับปรุงตัวช่วย เปลี่ยนใจได้ในตั้งค่า</p>
+<div class="stripbtns"><button type="button" id="firstok">ตกลง</button><button type="button" id="firstoff">ไม่ส่งข้อมูล</button></div>
+</div>
 
 <div class="dock">
 <div class="wrap">

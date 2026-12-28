@@ -1,6 +1,7 @@
 /**
  * One line under the result: "did you find it?". Two small buttons; the text box shows only
- * after "no". Only the owner sees it, because only their answers are saved (../log.ts).
+ * after "no". It shows where answers are saved: to everybody on the website, to the owner on the
+ * claude.ai page (../log.ts).
  */
 import { logEnd, logEntry, logFeedback, logOn, logOpen, onLog, initLog } from '../log';
 import { st } from '../state';

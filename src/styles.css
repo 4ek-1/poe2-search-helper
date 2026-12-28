@@ -102,12 +102,22 @@ details{margin-top:4px}
 summary{cursor:pointer;color:var(--mute);font-size:14px}
 pre{white-space:pre-wrap;word-break:break-all;font:12px/1.45 ui-monospace,Consolas,monospace;background:#0d0b08;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-#ownersave,#owneroff{margin-top:10px}
+#ownersave,#owneroff,#contactsend{margin-top:10px}
 .coderow{display:flex;gap:8px}
 .coderow input{flex:1;min-width:0}
 .coderow .iconbtn2{flex:none;width:52px;min-height:48px}
 .coderow .iconbtn2[aria-pressed="true"]{border-color:var(--gold2);color:var(--gold2)}
 #ownercard input:disabled,#ownercard button.wide:disabled{opacity:.45;cursor:default}
+.botbox{margin-top:16px;text-align:center}
+#botwidget{margin-top:8px;min-height:65px}
+#botlater{display:none}
+/* strips above the bottom bar: the first-visit note, and the bot box only when it needs a tick */
+.strip,.botbox.ask{position:fixed;left:0;right:0;bottom:var(--dock-h,146px);z-index:30;margin:0;padding:8px 12px 10px;background:var(--panel);border-top:2px solid var(--line);text-align:center}
+.strip .note,.botbox.ask .note{margin:0}
+.stripbtns{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.stripbtns button{min-height:44px;padding:0 16px}
+.botbox.ask #botlater{display:inline-block;min-height:44px;padding:0 16px}
+body.kb .strip,body.kb .botbox.ask{display:none}
 .legal{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;text-align:center}
 .legal p{margin:0 0 6px}
 .appver{margin:0;color:var(--mute);font-size:13px;text-align:center}
