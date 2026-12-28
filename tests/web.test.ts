@@ -61,6 +61,12 @@ test('a pass is given only for a token Turnstile accepts, and only the site key 
     ran.length = 0;
     answer = () => Response.json({ success: false });
     assert.equal((await ask('bad')).status, 403);
+    answer = () => Response.json({ success: false, 'error-codes': ['timeout-or-duplicate', 'x\n<b>'] });
+    const used = await ask('used');
+    assert.deepEqual([used.status, used.headers.get('x-why')], [403, 'timeout-or-duplicate']);
+    answer = () => Response.json({ success: false, 'error-codes': ['invalid-input-secret'] });
+    const unset = await ask('any');
+    assert.deepEqual([unset.status, unset.headers.get('x-why')], [503, 'invalid-input-secret']);
     answer = () => { throw new Error('down'); };
     assert.equal((await ask('x')).status, 502);
     for (const t of ['', 5, null, 'x'.repeat(3000)]) assert.equal((await ask(t)).status, 400);

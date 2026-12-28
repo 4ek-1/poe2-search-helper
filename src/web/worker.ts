@@ -119,7 +119,7 @@ async function givePass(req: Request, secret: string): Promise<Response> {
   const b = await body(req, 5000);
   if (typeof b === 'number') return reply(b);
   if (typeof b.token !== 'string' || !b.token || b.token.length > 2048) return reply(400);
-  let ok = false;
+  let got: { success?: unknown; 'error-codes'?: unknown };
   try {
     const ip = req.headers.get('cf-connecting-ip');
     const r = await fetch(VERIFY, {
@@ -128,9 +128,13 @@ async function givePass(req: Request, secret: string): Promise<Response> {
       body: JSON.stringify({ secret, response: b.token, ...(ip ? { remoteip: ip } : {}) }),
       signal: AbortSignal.timeout(8000),
     });
-    ok = (await r.json() as { success?: unknown }).success === true;
+    got = await r.json() as typeof got;
   } catch { return reply(502); }
-  if (!ok) return reply(403);
+  if (got.success !== true) {
+    // Turnstile's reason, e.g. timeout-or-duplicate; it names no value. A wrong secret is our setup, not the visitor.
+    const why = (Array.isArray(got['error-codes']) ? got['error-codes'] : []).filter((c) => /^[a-z-]{1,40}$/.test(String(c))).slice(0, 3).join(',');
+    return new Response(null, { status: why.includes('input-secret') ? 503 : 403, headers: { ...HEAD, 'x-why': why } });
+  }
   return newPass(secret);
 }
 
