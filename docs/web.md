@@ -46,7 +46,7 @@
 | เกินลิมิต (429) | ค้นได้ปกติ ชุดนั้นไม่ถูกจด |
 | บัตรหมดอายุหรือเปลี่ยน secret (401) | เช็กบอทใหม่ แล้วส่งของที่ค้าง |
 | Cloudflare ล่ม โควตาหมด (5xx) | เก็บไว้ในเครื่อง ลองใหม่ครั้งหน้า |
-| ช่อง `POST /api/log/pass` ตอบ 503 พร้อม `x-why: invalid-input-secret` | ค่าใน `TURNSTILE_SECRET` ผิด (มักคัดลอก Site Key มา) ใส่ Secret Key ใหม่แล้ว Retry deployment |
+| ช่อง `POST /api/log/pass` ตอบ 503 และ log ของ Worker (Cloudflare > โปรเจกต์ > Functions > Real-time Logs) มี `turnstile refused: invalid-input-secret` | ค่าใน `TURNSTILE_SECRET` ผิด (มักคัดลอก Site Key มา) ใส่ Secret Key ใหม่แล้ว Retry deployment |
 | ยังไม่ตั้งกุญแจ (503) | ไม่จด ไม่ขึ้นกล่อง ไม่ขึ้นข้อความแจ้ง |
 
 ## ลิมิต (`LIMITS` ใน worker.ts · เจ้าของตกลง 28 ธ.ค. 2026)

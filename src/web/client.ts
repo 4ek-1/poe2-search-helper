@@ -88,8 +88,8 @@ export type CodeCheck = 'ok' | 'wrong' | 'wait' | 'unset' | 'offline';
 /** Trades the owner code for an owner pass; the code itself is not kept on the device. */
 export async function checkCode(code: string): Promise<CodeCheck> {
   try {
-    // header values must be plain ASCII, and the code may be Thai
-    const r = await fetch('/api/log/check', { headers: { 'x-owner-code': encodeURIComponent(code) } });
+    // in the body, not a header or the address, so that no log of requests picks it up
+    const r = await fetch('/api/log/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
     if (r.status === 200) { write(OWNER_KEY, JSON.stringify(await r.json())); return ownerPassOk() ? 'ok' : 'offline'; }
     if (r.status === 401) return 'wrong';
     if (r.status === 429) return 'wait';

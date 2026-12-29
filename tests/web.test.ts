@@ -62,11 +62,18 @@ test('a pass is given only for a token Turnstile accepts, and only the site key 
     answer = () => Response.json({ success: false });
     assert.equal((await ask('bad')).status, 403);
     answer = () => Response.json({ success: false, 'error-codes': ['timeout-or-duplicate', 'x\n<b>'] });
-    const used = await ask('used');
-    assert.deepEqual([used.status, used.headers.get('x-why')], [403, 'timeout-or-duplicate']);
-    answer = () => Response.json({ success: false, 'error-codes': ['invalid-input-secret'] });
-    const unset = await ask('any');
-    assert.deepEqual([unset.status, unset.headers.get('x-why')], [503, 'invalid-input-secret']);
+    const logged: string[] = [];
+    const log = console.log;
+    console.log = (line: string) => { logged.push(line); };
+    try {
+      const used = await ask('used');
+      assert.deepEqual([used.status, used.headers.get('x-why')], [403, null]);
+      answer = () => Response.json({ success: false, 'error-codes': ['invalid-input-secret'] });
+      const unset = await ask('any');
+      assert.deepEqual([unset.status, unset.headers.get('x-why')], [503, null]);
+    } finally { console.log = log; }
+    // the reason stays on the server
+    assert.deepEqual(logged, ['turnstile refused: timeout-or-duplicate', 'turnstile refused: invalid-input-secret']);
     answer = () => { throw new Error('down'); };
     assert.equal((await ask('x')).status, 502);
     for (const t of ['', 5, null, 'x'.repeat(3000)]) assert.equal((await ask(t)).status, 400);
@@ -191,7 +198,9 @@ test('a flood from many networks stops at 2,000 a day and writes nothing after t
 
 // ---- the owner's lane ----
 
-const ask = (env: Env, code: string, ip = '203.0.113.7') => handle(new Request('https://x.test/api/log/check', { headers: { 'x-owner-code': encodeURIComponent(code), 'cf-connecting-ip': ip } }), env);
+const ask = (env: Env, code: string, ip = '203.0.113.7') => handle(new Request('https://x.test/api/log/check', {
+  method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ code }),
+}), env);
 const asOwner = async (env: Env, path: string, body: unknown, pass?: string): Promise<number> => (await handle(new Request(`https://x.test${path}`, {
   method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.7', 'x-owner-pass': pass ?? await makePass(CODE, Date.now() + 1000, 'owner') }, body: JSON.stringify(body),
 }), env)).status;
@@ -208,6 +217,20 @@ test('the owner code opens the owner lane: own database, no limits, no bot check
   for (let n = 1; n <= 20; n++) assert.equal(await asOwner(e, '/api/feedback', { id: id(n), entry: { at: 'x', v: 't', message: 'hi' } }, pass), 204);
   assert.deepEqual([own.count(), own.count('feedback'), pub.count(), pub.count('feedback')], [50, 20, 0, 0]);
   assert.equal(own.ran.filter((q) => /authfail|loglimit/.test(q)).length, 0); // the code is not counted again per search
+});
+
+test('the owner code is taken only from a small JSON body of a POST', async () => {
+  const { env, own } = makeEnv();
+  const send = (init: RequestInit) => handle(new Request('https://x.test/api/log/check', init), env);
+  const json = { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.7' };
+  assert.equal((await send({ headers: { 'x-owner-code': encodeURIComponent(CODE) } })).status, 404); // the old way is gone
+  assert.equal((await send({ method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ code: CODE }) })).status, 415);
+  assert.equal((await send({ method: 'POST', headers: json, body: JSON.stringify({ code: 'x'.repeat(2000) }) })).status, 413);
+  assert.equal((await send({ method: 'POST', headers: json, body: 'not json' })).status, 400);
+  for (const code of [undefined, 5, '']) assert.equal((await send({ method: 'POST', headers: json, body: JSON.stringify({ code }) })).status, 401);
+  assert.equal(own.count('authfail'), 0); // none of these counts as a guess
+  const thai = 'รหัสเจ้าของภาษาไทยยาวพอ';
+  assert.equal((await ask({ ...env, OWNER_CODE: thai }, ` ${thai} `)).status, 200);
 });
 
 test('owner passes: forged, ended, for the other lane, or from an old code are refused', async () => {

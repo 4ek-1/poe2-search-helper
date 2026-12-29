@@ -4,7 +4,7 @@
  *   owner   DB     devices where the owner code was entered once (/#owner): no limits, no bot check
  *   public  PUBDB  everybody else: a pass from the bot check, and the limits below
  *
- *   GET  /api/log/check          owner code → a signed owner pass (wrong codes are counted)
+ *   POST /api/log/check          owner code (JSON body) → a signed owner pass (wrong codes are counted)
  *   GET  /api/log/pass           is the public lane on? → the public Turnstile site key
  *   POST /api/log/pass           Turnstile token → a signed pass for this device (no database use)
  *   POST /api/log                one finished search, with either pass
@@ -131,9 +131,11 @@ async function givePass(req: Request, secret: string): Promise<Response> {
     got = await r.json() as typeof got;
   } catch { return reply(502); }
   if (got.success !== true) {
-    // Turnstile's reason, e.g. timeout-or-duplicate; it names no value. A wrong secret is our setup, not the visitor.
+    // Turnstile's reason, e.g. timeout-or-duplicate; it names no value. It goes to the server log only,
+    // the visitor gets the status. A wrong secret is our setup, not the visitor.
     const why = (Array.isArray(got['error-codes']) ? got['error-codes'] : []).filter((c) => /^[a-z-]{1,40}$/.test(String(c))).slice(0, 3).join(',');
-    return new Response(null, { status: why.includes('input-secret') ? 503 : 403, headers: { ...HEAD, 'x-why': why } });
+    if (why) console.log(`turnstile refused: ${why}`);
+    return reply(why.includes('input-secret') ? 503 : 403);
   }
   return newPass(secret);
 }
@@ -159,8 +161,9 @@ async function mayTry(env: Env, who: string, now: number): Promise<boolean> {
 async function ownerPass(req: Request, env: Env): Promise<Response> {
   const code = ownerCode(env);
   if (!code) return reply(503);
-  let sent = '';
-  try { sent = decodeURIComponent(req.headers.get('x-owner-code') ?? ''); } catch { return reply(401); }
+  const b = await body(req, 1000);
+  if (typeof b === 'number') return reply(b);
+  const sent = typeof b.code === 'string' ? b.code : '';
   if (!sent) return reply(401); // no code at all is not a guess
   const who = await sign(code, 'net', network(req));
   const now = Date.now();
@@ -300,7 +303,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   const secret = publicSecret(env);
   try {
     switch (`${req.method} ${pathname}`) {
-      case 'GET /api/log/check': return await ownerPass(req, env);
+      case 'POST /api/log/check': return await ownerPass(req, env);
       case 'GET /api/log/pass': return secret ? json({ sitekey: env.TURNSTILE_SITEKEY?.trim() }) : reply(503);
       case 'POST /api/log/pass': return secret ? await givePass(req, secret) : reply(503);
       case 'POST /api/log': return await save(req, env, 'searchlog');
