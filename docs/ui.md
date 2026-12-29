@@ -23,6 +23,9 @@
 - แถบล่างติดจอ: ปุ่ม "เปิดเว็บเทรด · n เงื่อนไข" + คัดลอกลิงก์ + แท็บไอคอนพร้อมตัวเลข (`ui/output.ts`, `ui/summary.ts`)
 - ไอคอนเป็น `<symbol>` พิกเซลใน page.html (จาก scripts/art/icons.mjs) ใช้ด้วย `<svg class="ico"><use href="#i-..."/></svg>`
 
+## ซอร์สโค้ด (3.4.0)
+- ตั้งค่า > ซอร์สโค้ด (`#sourcecard`, `#sourcelink` ใน `page.html`) ลิงก์ไป repo บน GitHub เปิดแท็บใหม่ (`tests/i18n.test.ts`)
+
 ## ภาษาไทย / English (3.3.0)
 
 - ตั้งค่า > ภาษา / Language (`#lang`, `ui/lang.ts`) เก็บใน localStorage `poe2-search-helper-lang` ค่าเริ่มต้นไทย

@@ -74,3 +74,11 @@ test('a language change rewrites what was said, and Thai is the default', () => 
   assert.equal(el.textContent, 'ลองดู');
   g.document = before;
 });
+
+test('the source link goes to the public repository and opens apart from this page', () => {
+  const page = readFileSync(join(process.cwd(), 'src/page.html'), 'utf8');
+  const link = /<a [^>]*id="sourcelink"[^>]*>/.exec(page)?.[0] ?? '';
+  assert.match(link, /href="https:\/\/github\.com\/4ek-1\/poe2-search-helper"/);
+  assert.match(link, /target="_blank"/);
+  assert.match(link, /rel="noopener noreferrer"/);
+});
