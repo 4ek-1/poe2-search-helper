@@ -16,6 +16,7 @@
 | [search-log.md](search-log.md) | บันทึกการค้นหาของเจ้าของ: เก็บอะไร อ่านและล้างยังไง | `src/log.ts`, `src/ui/feedback.ts` |
 | [design.md](design.md) | ธีม 8 บิต กฎหน้าตา สี ฟอนต์ ภาพเคลื่อนไหว | `src/theme.css` |
 | [visual-check.md](visual-check.md) | ถ่ายภาพจอด้วย headless Chromium เช็คทีละหน้า | `scripts/visual/` |
+| [readme/](readme/README.md) | แบนเนอร์และภาพในหน้า README: ทำใหม่ยังไง กฎของภาพ | `scripts/readme/` |
 | [ui.md](ui.md) | หน้าเว็บ แท็บ สไตล์ การเพิ่มส่วนใหม่ | `src/page.html`, `src/styles.css`, `src/ui/*` |
 | [web.md](web.md) | เว็บของตัวเองบน Cloudflare: ตั้งค่า บันทึกการค้นหา ฟีดแบ็ก สองฐาน เช็กบอท ลิมิต ความปลอดภัย | `wrangler.jsonc`, `src/web/*`, `src/ui/{tracking,botcheck,contact,owner}.ts` |
 | [drive-backup.md](drive-backup.md) | ดึงบันทึกลง Google Drive รายวันแล้วลบเฉพาะที่ดึง | `scripts/google/Code.gs` |

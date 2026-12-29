@@ -1,127 +1,159 @@
-# ตัวช่วยตั้งค่าค้นหาเทรด PoE2 (poe2-search-helper)
+<p align="center">
+  <a href="https://poe2-search-helper.pages.dev"><picture>
+    <source media="(max-width: 600px)" srcset="docs/readme/banner-phone.png">
+    <img src="docs/readme/banner.png" width="100%" alt="ตัวช่วยตั้งค่าค้นหาเทรด PoE2 (PoE2 trade search helper) พิมพ์ไทยได้ เปิดเว็บเทรดให้เลย">
+  </picture></a>
+</p>
 
-> **สร้างลิงก์ค้นหาบนเว็บเทรดเท่านั้น ไม่เล่นแทน ไม่ซื้อขายแทน ไม่แตะตัวเกม**
-> Only builds trade-site search links. It doesn't play, buy or sell for you, or touch the game.
->
-> This product isn't affiliated with or endorsed by Grinding Gear Games in any way. (ไม่เกี่ยวข้องและไม่ได้รับการรับรองจาก Grinding Gear Games)
+<p align="center">
+  <b>พิมพ์ว่าอยากได้ไอเทมแบบไหน แล้วเปิดเว็บเทรด Path of Exile 2 ที่ตั้งฟิลเตอร์ไว้ให้แล้ว</b><br>
+  ทำมาให้ใช้บนมือถือ เปิดบนคอมก็ได้ ไม่ต้องสมัคร ไม่ต้องติดตั้ง
+</p>
 
-เวอร์ชันปัจจุบัน: ดู `version` ใน `package.json` · ประวัติ: `CHANGELOG.md` · คู่มือแยกส่วน: `docs/`
+<p align="center">
+  <a href="https://poe2-search-helper.pages.dev"><img src="docs/readme/btn-open.png" height="40" alt="เปิดเว็บ"></a>
+  <a href="CHANGELOG.md"><img src="docs/readme/btn-new.png" height="40" alt="มีอะไรใหม่"></a>
+  <a href="#dev"><img src="docs/readme/btn-dev.png" height="40" alt="รับงานต่อ"></a>
+</p>
 
-หน้าเว็บหน้าเดียวสำหรับมือถือ พิมพ์ว่าอยากได้ไอเทมแบบไหน (ไทย อังกฤษ คำย่อ หรือวางข้อความไอเทมที่ก๊อปจากเกม)
-แล้วได้ลิงก์เปิดเว็บเทรด Path of Exile 2 (`pathofexile.com/trade2`) ที่ตั้งฟิลเตอร์ไว้แล้ว
-ไม่ต้องมีเซิร์ฟเวอร์ ไม่ต้องล็อกอิน ทำงานในเบราว์เซอร์ทั้งหมด (ถ้าหน้าได้รับอนุญาตให้ถาม Claude จะใช้ช่วยอ่านคำขอที่ซับซ้อน ถ้าไม่ได้ ใช้กฎในหน้าเอง)
+> [!NOTE]
+> **สร้างลิงก์ค้นหาบนเว็บเทรดเท่านั้น ไม่เล่นแทน ไม่ซื้อขายแทน ไม่แตะตัวเกม**<br>
+> ไม่เกี่ยวข้องและไม่ได้รับการรับรองจาก Grinding Gear Games<br>
+> This product isn't affiliated with or endorsed by Grinding Gear Games in any way. It only builds trade-site search links. It doesn't play, buy or sell for you, or touch the game.
 
-A one-page, phone-first PoE2 trade search builder: Thai/English free text or an item copied in game (Ctrl+C)
-→ a `trade2` search link with stats, weighted sums and filters set. TypeScript, no framework, no runtime
-dependencies; built into `dist/` (one HTML file + three JSON data files). **Other AIs: start with `AGENTS.md`.**
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/readme/phones-small.png">
+    <img src="docs/readme/phones.png" width="100%" alt="ภาพจากเว็บจริง 4 หน้า: เลือกวิธีค้นหา, พิมพ์หาไอเทม, ดูเงื่อนไขก่อนเปิด, เลือกจากช่องไอเทม">
+  </picture>
+</p>
 
-## ทำอะไรได้
+## <img src="docs/readme/ico-how.png" width="32" align="top" alt=""> วิธีใช้
 
-- **ค้นหาด่วน (แว่นสายฟ้า):** พิมพ์ เช่น `แหวน ชีวิต 60 ต้านธาตุรวม 70 ไม่เกิน 5 ex` แล้วกด Enter
-  - ศัพท์ไทย อังกฤษ คำย่อ คำทับศัพท์ และพิมพ์ผิดที่พบบ่อย (`มูฟ 30`, `ไลฟ์`, `รีซิส`, `allres`, `ias`, `+2 สเปล`, `ดิ`, `ex`) → `docs/parser-rules.md`
-  - **คุ้มสุด / ผลรวมดีที่สุด / best value** → กลุ่มผลรวมถ่วงน้ำหนัก (Weighted Sum v2) ทุกสเตตัสนับเท่ากันเมื่อได้ค่าดี
-  - ขอค่าเดียวให้ดีที่สุด (`รองเท้า ความเร็ว เยอะสุด`) → ผลรวมของค่านั้นค่าเดียว กดคำว่า Sum บนเว็บเทรดเพื่อเรียง
-  - **ซื้อทันที / เทรดกับคน** → ตั้งช่องผู้ขายให้เฉพาะการค้นครั้งนั้น
-  - **อันดับ 1 2 3 / เน้น / A > B > C** → น้ำหนักตามลำดับ อันดับ 1 นับมากสุด → `docs/best-value.md`
-  - **วางไอเทมจากเกม** (Ctrl+C หรือ Ctrl+Alt+C) → เลือกสเตตัสที่สำคัญสูงสุด 5 ตัว ค่าขั้นต่ำ 90% ของไอเทม ที่เหลือใส่ไว้แบบปิด → `docs/item-paste.md`
-  - วางไอเทมแล้วพิมพ์ต่อท้ายได้ เช่น `คุ้มสุด` หรือ `ไม่เกิน 3 div`
-  - **เมนูเลือกวิธีค้นหา:** เปิดหน้าค้นหาด่วนมาเจอการ์ดใหญ่ 4 แบบ (พิมพ์หรือวางไอเทม / ช่องไอเทม / ชุดสำเร็จรูป / ตัวอย่างและล่าสุด) กดแล้วเข้าโหมดนั้น มีปุ่มย้อนกลับ → `docs/ui.md`
-  - **กุญแจลงดัน:** พิมพ์เป็นประโยคก็ได้ เช่น "ตั๋ว ลง Trial of chaos", "กุญแจลงเดลิเรียม" หรือ บาร์ย่า / อัลติเมทั่ม / บรีชสโตน / ล็อกบุ๊ก / แฟรกเมนต์ / กุญแจบอส / แท็บเล็ต / เรลิค ได้ตรงประเภทของเว็บเทรด → `docs/parser-rules.md`
-  - **เริ่มจากช่องไอเทม:** เลือกสไตล์บิลด์ (ทั่วไป ตีประชิด ธนู/ยิง สายเวท มิเนียน ES) แล้วกดช่อง (รองเท้า แหวน สร้อย ... 17 ช่อง) ได้การค้นหาที่ตั้งไว้ตามที่ผู้เล่นนิยม → `docs/kits.md`
-  - ค้นหาล่าสุด 8 รายการ ปุ่มวางจากคลิปบอร์ด ตัวอย่างคำค้น
-- **สเตตัส:** กลุ่ม And, Count, Weighted Sum v1/v2, Not, If หลายกลุ่ม ชุดสำเร็จรูป ค้นหาสเตตัสไทย/อังกฤษ
-- **ฟิลเตอร์:** ชื่อยูนิค ชนิดฐาน ประเภท ความหายาก ราคา สกุลเงิน ilvl DPS เกราะ ความต้องการ สถานะไอเทม การลงขาย Waystone
-- **ตั้งค่า (เฟือง):** ลีก ผู้ขาย ใครอ่านคำค้น (บอทหรือสคริปต์) ดูลิงก์และ JSON
-- **บันทึกการค้นหา:** คำที่พิมพ์ ฟิลเตอร์ที่ได้ และ "เจอไหม" · บนเว็บเก็บใน D1 แยกฐานเจ้าของกับคนทั่วไป มีเช็กบอท ลิมิต ข้อความแจ้ง สวิตช์ปิดการส่ง และช่องส่งฟีดแบ็ก (`docs/web.md`) ดึงลง Drive รายวันได้ (`docs/drive-backup.md`) · บนหน้า claude.ai จดเฉพาะเจ้าของหน้า (`docs/search-log.md`)
+1. เปิด **[poe2-search-helper.pages.dev](https://poe2-search-helper.pages.dev)** แล้วเลือกวิธีค้นหา
+2. พิมพ์สิ่งที่อยากได้ หรือก๊อปไอเทมในเกมด้วย `Ctrl+C` แล้ววาง
+3. ดูเงื่อนไขที่ได้ แก้ได้ทุกตัว แล้วกด **เปิดเว็บเทรด**
 
-## เว็บของตัวเอง
-รันบน Cloudflare Pages ได้ (`wrangler.jsonc`): วิธีตั้ง การจดบันทึก และข้อควรระวังอยู่ใน [docs/web.md](docs/web.md)
+| พิมพ์แบบนี้ | ได้แบบนี้ |
+|---|---|
+| `รองเท้า ความเร็วเคลื่อนที่ 30 ชีวิต 80 ต้านทาน 60` | รองเท้า · ความเร็ว 30%+ · ชีวิต 80+ · ต้านทานรวม 60%+ |
+| `แหวน คุ้มสุด ชีวิต ต้านธาตุ ต้านเคออส ไม่เกิน 10 ex` | แหวนที่ผลรวมค่าพวกนี้สูง · ราคาไม่เกิน 10 Exalted |
+| `จินน์บาร์ย่า ไม่เกิน 2 ex ลงขายใน 1 วัน` | Djinn Barya · ลงขายภายใน 1 วัน · ไม่เกิน 2 Exalted |
+| `amulet +3 minion skills, 50 spirit, under 2 divine` | สร้อยคอ · สกิลมิเนียน 3+ · พลังวิญญาณ 50+ · ไม่เกิน 2 Divine |
 
-## เริ่มใช้ (สำหรับคนพัฒนาต่อ)
+<p align="center"><img src="docs/readme/divider.png" width="216" alt=""></p>
 
-ต้องมี Node.js 22 ขึ้นไป (Python 3 เฉพาะตอนสร้างข้อมูลใหม่)
+## <img src="docs/readme/ico-can.png" width="32" align="top" alt=""> ทำอะไรได้
+
+- **พิมพ์ภาษาคน:** ไทย อังกฤษ คำย่อ คำทับศัพท์ และคำที่พิมพ์ผิดบ่อย เช่น `มูฟ 30` `allres` `ias` ([คำที่รู้จัก](docs/parser-rules.md))
+- **วางไอเทมจากเกม:** เลือกค่าสำคัญให้สูงสุด 5 ตัว ตั้งขั้นต่ำที่ 90% ของชิ้นนั้น ([วิธีอ่าน](docs/item-paste.md))
+- **หาของคุ้มสุด:** พิมพ์ `คุ้มสุด` หรือ `อันดับ 1 2 3` แล้วเว็บคิดคะแนนรวมให้ ([วิธีคิด](docs/best-value.md))
+- **เริ่มจากช่องไอเทม:** เลือกสไตล์บิลด์ 6 แบบ แล้วกดช่องที่อยากหา มี 17 ช่อง ([ชุดทั้งหมด](docs/kits.md))
+- **กุญแจและของลงดัน:** บาร์ย่า อัลติเมทั่ม บรีชสโตน แท็บเล็ต เรลิค และอีกหลายอย่าง ([รายชื่อ](docs/parser-rules.md))
+- **แก้ละเอียดเอง:** เพิ่มสเตตัสเป็นกลุ่ม และตั้งฟิลเตอร์ราคา เลเวล DPS ผู้ขาย ลีก ได้ครบในแท็บด้านล่าง
+
+<p align="center"><img src="docs/readme/divider.png" width="216" alt=""></p>
+
+## <img src="docs/readme/ico-know.png" width="32" align="top" alt=""> ควรรู้
+
+- **เรียงตามผลรวม:** ลิงก์สั่งเรียงให้ไม่ได้ บนเว็บเทรดให้กดคำว่า **Sum** ใต้ไอเทมชิ้นไหนก็ได้
+- **ข้อมูลที่เก็บ:** เว็บจดคำที่ค้น เงื่อนไขที่ได้ และคำตอบว่าเจอไหม ไว้ปรับปรุงตัวช่วย ปิดได้ตั้งแต่เข้าครั้งแรกหรือในแท็บตั้งค่า ([เก็บอะไร เก็บยังไง](docs/web.md))
+- **เจอที่ผิดหรืออยากได้อะไรเพิ่ม:** ส่งข้อความได้ในแท็บ **ตั้งค่า** ของเว็บ
+
+<p align="center"><img src="docs/readme/divider.png" width="216" alt=""></p>
+
+<a id="dev"></a>
+
+## <img src="docs/readme/ico-dev.png" width="32" align="top" alt=""> สำหรับคนหรือ AI ที่รับงานต่อ
+
+In short: Thai or English text, or an item copied in game, becomes a `trade2` search link. TypeScript and esbuild, no framework, no runtime dependencies. **AI agents: start with [AGENTS.md](AGENTS.md).**
+
+| อยากรู้ | อ่าน |
+|---|---|
+| กฎการทำงาน และเรื่องที่พลาดง่าย | [AGENTS.md](AGENTS.md) |
+| ตอนนี้ถึงไหน ทำอะไรไปแล้ว | [memory/index.md](memory/index.md) |
+| แต่ละรุ่นเปลี่ยนอะไร | [CHANGELOG.md](CHANGELOG.md) |
+| คู่มือแต่ละส่วน | [docs/](docs/README.md) |
+| เว็บบน Cloudflare และบันทึกการค้นหา | [docs/web.md](docs/web.md) |
+| ภาพในหน้านี้ทำยังไง | [docs/readme/](docs/readme/README.md) |
+
+<details>
+<summary><b>รันในเครื่อง</b></summary>
+
+ต้องมี Node.js 22 ขึ้นไป (Python 3 ใช้เฉพาะตอนสร้างข้อมูลหรือภาพใหม่)
 
 ```
 npm install
-npm run check        # typecheck + เทสต์ทั้งหมด + build  ← รันก่อนส่งงานทุกครั้ง
-npm run build        # สร้าง dist/index.html + dist/stats.json + dist/items.json + dist/mods.json
+npm run check        # typecheck + เทสต์ทั้งหมด + build รันก่อนส่งงานทุกครั้ง
+npm run build        # สร้างหน้าเว็บลง dist/
 npm run watch        # build ใหม่อัตโนมัติ
-npm test             # เทสต์ (node:test, tests/*.test.ts)
+npm test             # เทสต์อย่างเดียว
 ```
 
-ดูหน้าในเครื่อง: `python3 -m http.server -d dist` แล้วเปิด http://localhost:8000 (ต้องผ่านเซิร์ฟเวอร์ เพราะหน้าโหลดไฟล์ JSON ด้วย fetch)
+ดูหน้าในเครื่อง: `python3 -m http.server -d dist` แล้วเปิด http://localhost:8000 (เปิดไฟล์ตรงๆ ไม่ได้ เพราะหน้าโหลดไฟล์ JSON)
 
-## โครงสร้าง
+</details>
+
+<details>
+<summary><b>โครงสร้างไฟล์</b></summary>
 
 ```
-AGENTS.md              กฎสั้นสำหรับ AI/คนที่มาทำต่อ (อ่านก่อน)
-CHANGELOG.md           ประวัติแต่ละเวอร์ชัน
-memory/                ความจำของโปรเจกต์: ตอนนี้ถึงไหน บันทึกงาน สิ่งที่เจ้าของตัดสินใจ (เริ่มที่ index.md)
-.agents/skills/        สกิลวิธีจดความจำ (project-memory)
-docs/                  คู่มือแยกส่วน (ดู docs/README.md)
 src/
-  main.ts              จุดเริ่ม: ผูกทุกส่วน
-  config.ts            ลีก ประเภทไอเทม ตัวอย่างคำค้น ชนิดม็อด ชนิดกลุ่ม  ← แก้บ่อย
-  presets.ts           ชุดสำเร็จรูป (โหมดในค้นหาด่วน)
-  items/aliases.ts     ชื่อไทยของกุญแจและของลงดันแต่ละชิ้น
-  kits.ts              ชุดตามช่องไอเทม × สไตล์บิลด์ (โหมดในค้นหาด่วน)
-  types.ts             ชนิดข้อมูลกลาง
-  state.ts             สถานะหน้า, localStorage, hot reload
-  items/items.ts       ชื่อยูนิค ฐาน เคอเรนซี เจม (items.json), findBase สำหรับไอเทมที่วาง
-  stats/stats.ts       รายการสเตตัส, search, findRef, fullId
-  stats/load.ts        โหลด stats.json
+  main.ts              จุดเริ่ม ผูกทุกส่วนเข้าด้วยกัน
+  config.ts            ลีก ประเภทไอเทม ตัวอย่างคำค้น              (แก้บ่อย)
+  presets.ts, kits.ts  ชุดสำเร็จรูป และชุดตามช่องไอเทม × สไตล์บิลด์
+  types.ts, state.ts   ชนิดข้อมูลกลาง และสถานะของหน้า
+  log.ts               บันทึกการค้นหา
+  items/               ชื่อยูนิค ฐาน เคอเรนซี เจม และชื่อไทยของกุญแจ
+  stats/               รายการสเตตัสและการค้นหาสเตตัส
   parse/
-    rules.ts           คำ → สเตตัส/ประเภท/สกุลเงิน/ฟิลเตอร์, SPELLING, อันดับ, TYPICAL  ← สอนคำใหม่ที่นี่
-    ruleParser.ts      ตัวแปลงข้อความในหน้า
-    bestValue.ts       สร้างกลุ่มผลรวมถ่วงน้ำหนัก (คุ้มสุด, อันดับ)
-    itemText.ts        อ่านข้อความไอเทมจากเกม (mods.json) → คำขอค้นหา
-    paste.ts           รวมไอเทมที่วาง + คำที่พิมพ์ต่อท้าย
-    claudeParser.ts    ให้ Claude อ่านคำขอ (เมื่อหน้าได้รับอนุญาต)
+    rules.ts           คำ → สเตตัส ประเภท ราคา ฟิลเตอร์          (สอนคำใหม่ที่นี่)
+    ruleParser.ts      ตัวแปลงข้อความ
+    listText.ts        อ่านรายการแบบ Required / Optional
+    bestValue.ts       ผลรวมถ่วงน้ำหนัก (คุ้มสุด อันดับ)
+    itemText.ts        อ่านข้อความไอเทมจากเกม
+    paste.ts           รวมไอเทมที่วางกับคำที่พิมพ์ต่อท้าย
+    siteFix.ts         เปลี่ยนสเตตัสที่ไอเทมชนิดนั้นไม่มี เป็นตัวที่มีจริง
+    claudeParser.ts    ให้ Claude อ่านคำขอ (เฉพาะหน้าบน claude.ai)
     apply.ts           ใส่ผลที่แปลงได้ลงสถานะ
-  log.ts               บันทึกการค้นหา (db ของ artifact หรือของเว็บ)
-  web/                 เว็บของตัวเอง: Worker, ตาราง D1, ตัวส่งบันทึก → docs/web.md
-  trade/
-    query.ts           JSON ค้นหาและลิงก์ trade2
-    filterDefs.ts      ฟิลเตอร์อื่นพร้อมชื่อไทย
-  theme.css            ธีม 8 บิต: สี ฟอนต์ กรอบ (ต่อท้าย styles.css) → docs/design.md
-  ui/                  หนึ่งไฟล์ต่อส่วนของหน้า (tabs, quickmenu, request, kits, recent, summary, groups, presets,
-                       suggest, filters, settings, output, feedback, reader, dom) → docs/ui.md
-  page.html            โครง HTML + ไอคอน SVG (build แทน /* @STYLES */ และ /* @APP */)
-  styles.css           สไตล์ (ตำแหน่ง ขนาด) ภาพ 8 บิตอยู่ scripts/art/, ฟอนต์พิกเซลอยู่ src/assets/
-data/
-  stats.json           สเตตัส 2,750 รายการ พร้อมคำไทย
-  items.json           ชื่อยูนิค ฐาน เคอเรนซี เจม
-  mods.json            ข้อความม็อดในเกม → สเตตัส (สำหรับไอเทมที่วาง)
-scripts/
-  build.mjs            esbuild รวมเป็นหน้าเดียว + คัดลอก JSON ไป dist/
-  test.mjs             รันเทสต์
-  build_stats.py       สร้าง stats.json และ mods.json จากข้อมูล Exiled Exchange 2
-  build_items.py       สร้าง items.json
-tests/                 เทสต์ทั้งหมด + fixtures/ee2-items.json (ข้อความไอเทมจริง 29 ชิ้น)
-dist/                  หน้าเว็บที่ build แล้ว (ไม่อยู่ใน repo)
+  trade/               JSON ค้นหา ลิงก์ trade2 และฟิลเตอร์
+  ui/                  หนึ่งไฟล์ต่อส่วนของหน้า
+  web/                 ฝั่งเว็บ: Worker ตาราง D1 ตัวส่งบันทึก
+  page.html, styles.css, theme.css, assets/     โครงหน้า ขนาด ธีม 8 บิต ฟอนต์
+data/                  สเตตัส 2,750 รายการ ชื่อไอเทม ข้อความม็อด (สร้างจากสคริปต์ อย่าแก้มือ)
+scripts/               build เทสต์ สร้างข้อมูล ภาพพิกเซล (art/) ภาพหน้านี้ (readme/)
+tests/                 เทสต์ และข้อความไอเทมตัวอย่าง 29 ชิ้น
+docs/                  คู่มือแยกส่วน
+memory/                ความจำของโปรเจกต์: ถึงไหน ทำอะไรไป ตัดสินใจอะไร
+.agents/skills/        วิธีจดความจำ
 ```
 
-## ขั้นตอนทุกครั้งที่แก้หรือเพิ่มฟีเจอร์ (ทำต่อแบบเดียวกันทุกครั้ง)
+</details>
 
-1. แก้โค้ดในโมดูลที่เกี่ยวข้อง เพิ่มเทสต์ใน `tests/` (คำใหม่ → `tests/quick.test.ts`, ไอเทม → `tests/item.test.ts`, น้ำหนัก → `tests/best.test.ts`, ชุดตามช่อง → `tests/kits.test.ts`)
+<details>
+<summary><b>ขั้นตอนทุกครั้งที่แก้</b></summary>
+
+1. แก้โค้ด แล้วเพิ่มเทสต์ใน `tests/` (คำใหม่ → `quick.test.ts`, ไอเทม → `item.test.ts`, น้ำหนัก → `best.test.ts`, ชุดตามช่อง → `kits.test.ts`)
 2. `npm run check` ต้องผ่านหมด
-3. อัปเดตเอกสาร: README (ถ้าความสามารถหรือโครงสร้างเปลี่ยน) และไฟล์ใน `docs/` ที่เกี่ยวข้อง และจดลง `memory/log.md` กับ `memory/index.md`
-4. เพิ่มหัวข้อใหม่บนสุดของ `CHANGELOG.md` และเพิ่ม `version` ใน `package.json`
-   (แก้เล็ก/แก้บั๊ก: เลขท้าย 2.1.0 → 2.1.1; ฟีเจอร์ใหม่: เลขกลาง → 2.2.0; เปลี่ยนโครงใหญ่: เลขหน้า → 3.0.0)
-5. **รอเจ้าของโปรเจกต์อนุมัติก่อน** แล้วค่อย commit และ push ขึ้น `main` (เว็บ https://poe2-search-helper.pages.dev อัปเดตทันที ดู `docs/web.md`)
+3. อัปเดต README และไฟล์ใน `docs/` ที่เกี่ยวข้อง แล้วจดลง `memory/log.md` กับ `memory/index.md`
+4. เพิ่มหัวข้อบนสุดของ `CHANGELOG.md` และเพิ่ม `version` ใน `package.json` (แก้บั๊ก 2.1.0 → 2.1.1, ฟีเจอร์ → 2.2.0, เปลี่ยนโครงใหญ่ → 3.0.0)
+5. **ให้เจ้าของโปรเจกต์กดรับก่อน** แล้วค่อย push ขึ้น `main` เพราะเว็บจะอัปเดตทันที
+6. ถ้าหน้าตาเว็บเปลี่ยน ทำภาพใน README ใหม่ ([docs/readme/](docs/readme/README.md))
 
-ไม่ทำไฟล์ zip แล้ว: รุ่นเก่าอยู่ในประวัติ git ย้อนกลับจากตรงนั้น
+รุ่นเก่าดูและย้อนกลับได้จากประวัติ git
 
-## ลิงก์ที่สร้าง (สรุป)
+</details>
 
-`https://www.pathofexile.com/trade2/search/poe2/{ลีก}?q={JSON}` รายละเอียด → `docs/query.md`
-ข้อจำกัด: ลิงก์สั่งเรียงตามผลรวมไม่ได้ (เว็บเรียงตามราคา) บนเว็บเทรดให้กดคำว่า Sum ใต้ไอเทมชิ้นไหนก็ได้
+<details>
+<summary><b>ลิงก์ที่สร้าง และที่มาของข้อมูล</b></summary>
 
-## ที่มาของข้อมูลและความรู้
-
-- รายการสเตตัส ชื่อไอเทม ข้อความม็อด: [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (ข้อมูลที่ดึงจากเกมและเว็บเทรด)
+- รูปแบบลิงก์: `https://www.pathofexile.com/trade2/search/poe2/{ลีก}?q={JSON}` รายละเอียดใน [docs/query.md](docs/query.md)
+- สเตตัส ชื่อไอเทม ข้อความม็อด: [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)
 - คำไทยในเกม: [poe2db.tw/th](https://poe2db.tw/th/Resistances)
-- วิธีใช้ผลรวมถ่วงน้ำหนักและสเตตัสที่ควรหาในแต่ละช่อง: ดู `docs/research.md`
+- ค่าที่ควรหาในแต่ละช่อง และวิธีใช้ผลรวม: [docs/research.md](docs/research.md)
+
+</details>
 
 ## ลิขสิทธิ์
-ข้อมูลเกมเป็นของ Grinding Gear Games ส่วนที่มาของไฟล์ข้อมูลและสัญญาอนุญาตอยู่ใน [NOTICE.md](NOTICE.md)
+
+ข้อมูลและชื่อในเกมเป็นของ Grinding Gear Games ที่มาของไฟล์ข้อมูลและสัญญาอนุญาตอยู่ใน [NOTICE.md](NOTICE.md) ภาพพิกเซลในหน้านี้และในเว็บวาดขึ้นเองทั้งหมด ไม่ได้ใช้โลโก้หรือภาพของเกม
