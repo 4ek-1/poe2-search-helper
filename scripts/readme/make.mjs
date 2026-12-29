@@ -1,5 +1,5 @@
 // Pictures for README.md, made from the built page and our own pixel art, so they can be remade after a change.
-// Usage:  npm run build && node scripts/readme/make.mjs [screens] [banner] [banner-phone] [phones] [bits]      (no name = all)
+// Usage:  npm run build && node scripts/readme/make.mjs [screens] [banner] [banner-phone] [phones] [social] [bits]      (no name = all)
 // Needs a throwaway folder with a browser, the Thai font and the page: docs/readme/README.md says how.
 // Every search shown is one of the page's own examples (src/config.ts EXAMPLES), never something a person typed.
 import { createRequire } from 'node:module';
@@ -44,7 +44,7 @@ const browser = await puppeteer.launch({ executablePath: await chromium.executab
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- 1. real screens of the built page ----------
-const VW = 390, VH = 844;
+const VW = 390, VH = 844, DW = 1200, DH = 675;
 async function screens() {
   const p = await browser.newPage();
   await p.setViewport({ width: VW, height: VH, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -62,6 +62,17 @@ async function screens() {
   await p.evaluate(() => scrollTo(0, 0)); await tap('#qback'); await tap('[data-qmode="kit"]');
   await top('#slots', 144); await wait(200); await shot('s-slots');
   await p.close();
+  // the same page in a computer browser, 16:9
+  const d = await browser.newPage();
+  await d.setViewport({ width: DW, height: DH, deviceScaleFactor: 2 });
+  await d.goto(URL0, { waitUntil: 'networkidle0' }); await wait(600);
+  const snap = async (n) => { await d.evaluate(() => document.activeElement?.blur()); await d.mouse.move(1, 300); await wait(200); await d.screenshot({ path: path.join(tmp, n + '.png') }); };
+  if (await d.$('#firstoff')) await d.evaluate(() => { const b = document.querySelector('#firstoff'); if (b.getClientRects().length) b.click(); });
+  await wait(300); await snap('d-menu');
+  await d.click('[data-qmode="type"]'); await wait(300);
+  await d.type('#req', 'แหวน แรร์ ชีวิต 60 ต้านธาตุรวม 70 ไม่เกิน 5 ex'); await d.click('#parse'); await wait(400);
+  await snap('d-type');
+  await d.close();
 }
 
 // ---------- 2. shared look ----------
@@ -74,6 +85,11 @@ svg{display:block;position:absolute;overflow:visible}
 .phone{position:absolute;background:#0a0706;padding:6px;box-shadow:0 0 0 4px #000,0 0 0 8px #7a5c33,0 0 0 12px #000,12px 16px 0 8px rgba(0,0,0,.5)}
 .phone::before{content:"";position:absolute;inset:-8px;background:linear-gradient(#c39a56,#c39a56) left top,linear-gradient(#c39a56,#c39a56) right top,linear-gradient(#c39a56,#c39a56) left bottom,linear-gradient(#c39a56,#c39a56) right bottom;background-size:8px 8px;background-repeat:no-repeat}
 .phone img{display:block;width:100%;position:relative}
+.browser{position:absolute;background:#0a0706;padding:4px;box-shadow:0 0 0 4px #000,0 0 0 8px #7a5c33,0 0 0 12px #000,12px 16px 0 8px rgba(0,0,0,.5)}
+.browser .bar{position:relative;display:flex;align-items:center;background:#28231b;box-shadow:inset 0 2px 0 #4a4132}
+.browser .bar i{background:#c39a56;display:block}
+.browser .bar b{font-weight:400;background:#080706;color:#b0a38a;flex:1;white-space:nowrap;overflow:hidden}
+.browser img{display:block;width:100%}
 .plate{background:#d8c597;color:#231806;box-shadow:inset 4px 4px 0 #efe0b8,inset -4px -4px 0 #9d8555,0 0 0 4px #000,0 8px 0 4px rgba(0,0,0,.55);white-space:nowrap}
 .stone{background:#28231b;color:#f5da9b;box-shadow:inset 4px 4px 0 #4a4132,inset -4px -4px 0 #0b0907,0 0 0 4px #000,0 8px 0 4px rgba(0,0,0,.55);white-space:nowrap}
 `;
@@ -86,35 +102,51 @@ async function open(w, h, dpr, body) {
 }
 const place = (svg, x, y, w, h, p) => scoped(ringed(retime(svg)), p).replace('<svg ', `<svg style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" `).replace(/ width='\d+' height='\d+'/, '');
 const phone = (n, x, y, w) => `<div class=phone style="left:${x}px;top:${y}px;width:${w}px"><img src="/tmp-readme/${n}.png"></div>`;
+/** A plain made-up browser window: three square buttons, the site's address, the page. */
+const windowed = (n, x, y, w, bar = 24) => `<div class=browser style="left:${x}px;top:${y}px;width:${w}px"><div class=bar style="height:${bar}px;gap:${bar / 4}px;padding:0 ${bar / 3}px">${`<i style="width:${bar / 3}px;height:${bar / 3}px"></i>`.repeat(3)}<b style="height:${bar * 0.68}px;line-height:${bar * 0.72}px;font-size:${bar * 0.58}px;padding:0 ${bar / 3}px;margin-left:${bar / 4}px">poe2-search-helper.pages.dev</b></div><img src="/tmp-readme/${n}.png"></div>`;
 const rim = (w, h) => `<div style="position:absolute;inset:0;box-shadow:inset 0 0 0 4px #000,inset 0 0 0 8px #7a5c33,inset 0 0 0 12px #000"></div>`
   + [[16, 16], [w - 24, 16], [16, h - 24], [w - 24, h - 24]].map(([x, y]) => `<div style="position:absolute;left:${x}px;top:${y}px;width:8px;height:8px;background:#c39a56"></div>`).join('');
 
 // ---------- 3. banner: wide for computers, tall for phones ----------
 const U = 4; // one art pixel
 const title = (size) => `<div style="font-size:${size}px;line-height:1.28;text-shadow:4px 4px 0 #000"><div style="color:#f6ead0">ตัวช่วยตั้งค่า</div><div style="color:#ffbb3d">ค้นหาเทรด</div></div>`;
+const STARS = [[10, 8], [22, 30], [36, 6], [60, 12], [84, 5], [100, 24], [112, 10], [118, 40], [160, 8], [164, 30], [176, 14], [205, 5], [222, 9], [246, 6], [262, 9], [290, 6], [306, 14], [312, 34], [8, 60], [106, 58]];
+const plate = (x, y) => `<div class=plate style="position:absolute;left:${x}px;top:${y}px;font-size:28px;padding:9px 20px 7px">พิมพ์ไทยได้ เปิดเว็บเทรดให้เลย</div>`;
+// title on the left, temple in the middle, the site in a browser window with a phone in front
 const wide = () => {
   const W = 1280, H = 480;
   return [W, H, place(bannerScene(W / U, H / U, {
-    floor: 104, moon: [187, 11], temple: { x: 54, tiers: 6, step: 6, rise: 7 }, columns: [[198, 34]],
-    stars: [[14, 14], [26, 38], [8, 52], [92, 10], [86, 32], [104, 22], [98, 50], [118, 8], [136, 13], [150, 7], [164, 16], [174, 30], [205, 9], [204, 38], [222, 6], [260, 5], [262, 40], [308, 12], [312, 40], [304, 64], [180, 50], [34, 8]],
+    floor: 104, moon: [100, 5], temple: { x: 134, tiers: 6, step: 6, rise: 7 }, columns: [[308, 40]], stars: STARS,
   }), 0, 0, W, H, 'sc')
-    + place(emblemSvg(), 54 * U - 88, 4, 176, 176, 'em')
-    + `<div style="position:absolute;left:400px;top:96px">${title(70)}</div>`
-    + `<div style="position:absolute;left:402px;top:282px;font-size:28px;color:#e2bd72;text-shadow:2px 2px 0 #000;letter-spacing:1px">PoE2 trade search helper</div>`
-    + `<div class=plate style="position:absolute;left:404px;top:336px;font-size:28px;padding:9px 20px 7px">พิมพ์ไทยได้ เปิดเว็บเทรดให้เลย</div>`
-    + phone('s-menu', 842, 66, 172) + phone('s-sum', 1062, 40, 172) + rim(W, H)];
+    + place(emblemSvg(), 134 * U - 88, 0, 176, 176, 'em')
+    + `<div style="position:absolute;left:52px;top:84px">${title(70)}</div>`
+    + `<div style="position:absolute;left:54px;top:270px;font-size:28px;color:#e2bd72;text-shadow:2px 2px 0 #000;letter-spacing:1px">PoE2 trade search helper</div>`
+    + plate(56, 326)
+    + windowed('d-menu', 640, 54, 520) + phone('s-sum', 1086, 118, 146) + rim(W, H)];
+};
+// the same, taller and larger, for the link card
+const card = () => {
+  const W = 1280, H = 640;
+  return [W, H, place(bannerScene(W / U, H / U, {
+    floor: 142, moon: [20, 12], temple: { x: 126, tiers: 8, step: 6, rise: 8 }, columns: [[308, 44]], stars: STARS,
+  }), 0, 0, W, H, 'sc')
+    + place(emblemSvg(), 126 * U - 88, 0, 176, 176, 'em')
+    + `<div style="position:absolute;left:52px;top:150px">${title(84)}</div>`
+    + `<div style="position:absolute;left:54px;top:376px;font-size:33px;color:#e2bd72;text-shadow:2px 2px 0 #000">PoE2 trade search helper</div>`
+    + plate(56, 446)
+    + windowed('d-menu', 590, 96, 580, 28) + phone('s-sum', 1064, 178, 168) + rim(W, H)];
 };
 const tall = () => {
-  const W = 720, H = 1000;
+  const W = 720, H = 1040;
   return [W, H, place(bannerScene(W / U, H / U, {
-    floor: 214, moon: [152, 72], temple: { x: 90, tiers: 8, step: 8, rise: 9 }, columns: [[8, 40], [166, 52]],
+    floor: 226, moon: [152, 72], temple: { x: 90, tiers: 8, step: 8, rise: 9 }, columns: [[8, 40], [166, 52]],
     stars: [[14, 14], [26, 38], [10, 60], [40, 10], [52, 26], [128, 12], [134, 36], [168, 50], [146, 104], [20, 84], [168, 96], [8, 104], [122, 50], [58, 48]],
   }), 0, 0, W, H, 'sc')
     + place(torchSvg(), 96, 32, 96, 120, 'ta') + place(torchSvg(true), W - 192, 32, 96, 120, 'tb')
     + place(emblemSvg(), W / 2 - 88, 8, 176, 176, 'em')
     + `<div style="position:absolute;left:0;right:0;top:172px;text-align:center">${title(84)}</div>`
     + `<div style="position:absolute;left:0;right:0;top:398px;text-align:center;font-size:42px;color:#e2bd72;text-shadow:3px 3px 0 #000">PoE2 trade search helper</div>`
-    + phone('s-menu', 100, 480, 222) + phone('s-sum', 398, 480, 222) + rim(W, H)];
+    + windowed('d-menu', 32, 488, 600, 28) + phone('s-sum', 498, 604, 174) + rim(W, H)];
 };
 async function banner(name, [w, h, body], dpr) {
   const p = await open(w, h, dpr, body);
@@ -129,24 +161,40 @@ async function banner(name, [w, h, body], dpr) {
   execFileSync('python3', ['-I', path.join(here, 'apng.py'), dir, path.join(outDir, name + '.png'), String(FPS)], { stdio: 'inherit' });
 }
 
-// ---------- 4. four phones with captions: a row for computers, two by two for phones ----------
-const SHOTS = [['s-menu', 'เลือกวิธีค้นหา'], ['s-type', 'พิมพ์หาไอเทม'], ['s-sum', 'ดูก่อนเปิด'], ['s-slots', 'เลือกจากช่อง']];
+// ---------- 4. the site on a computer, and four phones; captions in both languages ----------
+const SHOTS = [['s-menu', 'เลือกวิธีค้นหา', 'Pick a way'], ['s-type', 'พิมพ์หาไอเทม', 'Type it'], ['s-sum', 'ดูก่อนเปิด', 'Check it'], ['s-slots', 'เลือกจากช่อง', 'Pick a slot']];
+const caption = (x, y, w, th, en) => `<div style="position:absolute;left:${x}px;width:${w}px;top:${y}px;text-align:center"><span class=plate style="display:inline-block;font-size:28px;line-height:1.15;padding:9px 18px 7px">${th}<br><span style="font-size:21px;color:#5d4a22">${en}</span></span></div>`;
 async function phones(name, cols) {
-  const pw = 252, ph = Math.round((pw - 12) * VH / VW) + 12, cw = pw + 48, ch = ph + 104, W = cw * cols, H = ch * Math.ceil(4 / cols);
-  const body = SHOTS.map(([n, t], i) => { const x = (i % cols) * cw + 24, y = Math.floor(i / cols) * ch + 16;
-    return phone(n, x, y, pw) + `<div style="position:absolute;left:${x - 24}px;width:${cw}px;top:${y + ph + 24}px;text-align:center"><span class=plate style="display:inline-block;font-size:28px;padding:8px 16px 6px">${t}</span></div>`; }).join('');
+  const pw = 252, ph = Math.round((pw - 12) * VH / VW) + 12, cw = pw + 48, ch = ph + 130, W = cw * cols, H = ch * Math.ceil(4 / cols);
+  const body = SHOTS.map(([n, th, en], i) => { const x = (i % cols) * cw + 24, y = Math.floor(i / cols) * ch + 16;
+    return phone(n, x, y, pw) + caption(x - 24, y + ph + 24, cw, th, en); }).join('');
   const p = await open(W, H, 1.5, body);
   await p.screenshot({ path: path.join(outDir, name + '.png'), omitBackground: true }); await p.close();
+}
+async function computer() {
+  const W = 1064, w = 1000, h = Math.round((w - 8) * DH / DW) + 44, p = await open(W, h + 140, 1.5, windowed('d-type', 28, 16, w, 36) + caption(0, h + 38, W, 'บนคอม', 'On a computer'));
+  await p.screenshot({ path: path.join(outDir, 'computer.png'), omitBackground: true }); await p.close();
+}
+/** Still picture for the repository's link card (Settings > Social preview): 1280x640, under 1 MB. */
+async function social() {
+  const [w, h, body] = card(), p = await open(w, h, 1, body);
+  await p.evaluate(() => { for (const s of document.querySelectorAll('svg')) { s.pauseAnimations(); s.setCurrentTime(13.4); } });
+  await p.screenshot({ path: path.join(outDir, 'social-preview.png') }); await p.close();
 }
 
 // ---------- 5. small pieces: link buttons, heading icons, divider ----------
 const ico = (a, c, s) => `<svg style="position:static;flex:none;width:${s}px;height:${s}px" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="${c}" d="${pathOf(a)}"/></svg>`;
 async function piece(name, w, h, body, dpr = 2) { const p = await open(w, h, dpr, body); await p.screenshot({ path: path.join(outDir, name + '.png'), omitBackground: true }); await p.close(); }
 async function bits() {
-  const button = (name, cls, icon, text, w) => piece(name, w, 68, `<div class=${cls} style="position:absolute;left:4px;top:4px;width:${w - 8}px;height:52px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:28px;padding-top:2px">${ico(art[icon], cls === 'plate' ? '#231806' : '#e2bd72', 24)}<span>${text}</span></div>`);
+  const button = (name, cls, icon, text, w) => piece(name, w, 68, `<div class=${cls} style="position:absolute;left:4px;top:4px;width:${w - 8}px;height:52px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:28px;padding-top:2px">${icon ? ico(art[icon], cls === 'plate' ? '#231806' : '#e2bd72', 24) : ''}<span>${text}</span></div>`);
   await button('btn-open', 'plate', 'open', 'เปิดเว็บ', 160);
   await button('btn-new', 'stone', 'quick', 'มีอะไรใหม่', 186);
   await button('btn-dev', 'stone', 'gear', 'รับงานต่อ', 182);
+  await button('btn-open-en', 'plate', 'open', 'Open site', 190);
+  await button('btn-new-en', 'stone', 'quick', "What's new", 204);
+  await button('btn-dev-en', 'stone', 'gear', 'Develop', 176);
+  await button('btn-th', 'stone', '', 'ไทย', 110);
+  await button('btn-en', 'stone', '', 'English', 140);
   const tile = (name, a, c) => piece(name, 40, 40, `<div style="position:absolute;inset:0;background:#080706;box-shadow:inset 0 0 0 2px #000,inset 0 0 0 4px ${c};display:grid;place-items:center">${ico(a, c, 24)}</div>`);
   await tile('ico-how', art.quick, '#ffff77'); await tile('ico-can', art.stats, '#a2a2ff'); await tile('ico-know', art.paste, '#e0883f'); await tile('ico-dev', art.gear, '#c8c8c8');
   let d = ''; for (let i = 0; i < 9; i++) d += `<path transform="translate(${i * 24} 0)" fill="#a5773c" d="M0 6h3V3h3V0h12v3h3v3h3v3h-6V6h-3V3h-6v3H6v3H0z"/>`;
@@ -156,7 +204,8 @@ async function bits() {
 if (want('screens') || !fs.existsSync(path.join(tmp, 's-menu.png'))) await screens();
 if (want('banner')) await banner('banner', wide(), 1.5);
 if (want('banner-phone')) await banner('banner-phone', tall(), 1);
-if (want('phones')) { await phones('phones', 4); await phones('phones-small', 2); }
+if (want('phones')) { await phones('phones', 4); await phones('phones-small', 2); await computer(); }
+if (want('social')) await social();
 if (want('bits')) await bits();
 await browser.close(); srv.close(); fs.rmSync(path.join(tmp, `p${process.pid}.html`), { force: true });
 for (const f of fs.readdirSync(outDir)) if (f.endsWith('.png')) console.log(f, (fs.statSync(path.join(outDir, f)).size / 1024).toFixed(0) + ' KB');

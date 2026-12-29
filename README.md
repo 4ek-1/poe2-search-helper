@@ -1,34 +1,53 @@
 <p align="center">
   <a href="https://poe2-search-helper.pages.dev"><picture>
     <source media="(max-width: 600px)" srcset="docs/readme/banner-phone.png">
-    <img src="docs/readme/banner.png" width="100%" alt="ตัวช่วยตั้งค่าค้นหาเทรด PoE2 (PoE2 trade search helper) พิมพ์ไทยได้ เปิดเว็บเทรดให้เลย">
+    <img src="docs/readme/banner.png" width="100%" alt="ตัวช่วยตั้งค่าค้นหาเทรด PoE2 (PoE2 trade search helper) เห็นหน้าเว็บทั้งบนคอมและบนมือถือ">
   </picture></a>
 </p>
 
 <p align="center">
-  <b>พิมพ์ว่าอยากได้ไอเทมแบบไหน แล้วเปิดเว็บเทรด Path of Exile 2 ที่ตั้งฟิลเตอร์ไว้ให้แล้ว</b><br>
-  ทำมาให้ใช้บนมือถือ เปิดบนคอมก็ได้ ไม่ต้องสมัคร ไม่ต้องติดตั้ง
+  <a href="#thai"><img src="docs/readme/btn-th.png" height="40" alt="ไทย"></a>
+  <a href="#english"><img src="docs/readme/btn-en.png" height="40" alt="English"></a>
 </p>
 
 <p align="center">
+  <b>พิมพ์ว่าอยากได้ไอเทมแบบไหน แล้วเปิดเว็บเทรด Path of Exile 2 ที่ตั้งฟิลเตอร์ไว้ให้แล้ว</b><br>
+  Type the item you want and open the Path of Exile 2 trade site with the filters already set.
+</p>
+
+<p align="center">
+  <a href="https://poe2-search-helper.pages.dev"><img src="docs/readme/computer.png" width="90%" alt="ภาพจากเว็บจริงบนคอม พิมพ์หาไอเทม / The site on a computer: typing a search"></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/readme/phones-small.png">
+    <img src="docs/readme/phones.png" width="100%" alt="ภาพจากเว็บจริงบนมือถือ 4 หน้า / Four phone screens: pick a way to search, type it, check it, pick an item slot">
+  </picture>
+</p>
+
+> [!NOTE]
+> **สร้างลิงก์ค้นหาบนเว็บเทรดเท่านั้น ไม่เล่นแทน ไม่ซื้อขายแทน ไม่แตะตัวเกม**<br>
+> ไม่เกี่ยวข้องและไม่ได้รับการรับรองจาก Grinding Gear Games
+>
+> **It only builds trade-site search links. It doesn't play, buy or sell for you, or touch the game.**<br>
+> This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+<p align="center"><img src="docs/readme/divider.png" width="216" alt=""></p>
+
+<a id="thai"></a>
+
+# ไทย
+
+<p>
   <a href="https://poe2-search-helper.pages.dev"><img src="docs/readme/btn-open.png" height="40" alt="เปิดเว็บ"></a>
   <a href="CHANGELOG.md"><img src="docs/readme/btn-new.png" height="40" alt="มีอะไรใหม่"></a>
   <a href="#dev"><img src="docs/readme/btn-dev.png" height="40" alt="รับงานต่อ"></a>
 </p>
 
-> [!NOTE]
-> **สร้างลิงก์ค้นหาบนเว็บเทรดเท่านั้น ไม่เล่นแทน ไม่ซื้อขายแทน ไม่แตะตัวเกม**<br>
-> ไม่เกี่ยวข้องและไม่ได้รับการรับรองจาก Grinding Gear Games<br>
-> This product isn't affiliated with or endorsed by Grinding Gear Games in any way. It only builds trade-site search links. It doesn't play, buy or sell for you, or touch the game.
+ทำมาให้ใช้บนมือถือ เปิดบนคอมก็ได้ ไม่ต้องสมัคร ไม่ต้องติดตั้ง
 
-<p align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/readme/phones-small.png">
-    <img src="docs/readme/phones.png" width="100%" alt="ภาพจากเว็บจริง 4 หน้า: เลือกวิธีค้นหา, พิมพ์หาไอเทม, ดูเงื่อนไขก่อนเปิด, เลือกจากช่องไอเทม">
-  </picture>
-</p>
-
-## <img src="docs/readme/ico-how.png" width="32" align="top" alt=""> วิธีใช้
+### <img src="docs/readme/ico-how.png" width="32" align="top" alt=""> วิธีใช้
 
 1. เปิด **[poe2-search-helper.pages.dev](https://poe2-search-helper.pages.dev)** แล้วเลือกวิธีค้นหา
 2. พิมพ์สิ่งที่อยากได้ หรือก๊อปไอเทมในเกมด้วย `Ctrl+C` แล้ววาง
@@ -41,9 +60,7 @@
 | `จินน์บาร์ย่า ไม่เกิน 2 ex ลงขายใน 1 วัน` | Djinn Barya · ลงขายภายใน 1 วัน · ไม่เกิน 2 Exalted |
 | `amulet +3 minion skills, 50 spirit, under 2 divine` | สร้อยคอ · สกิลมิเนียน 3+ · พลังวิญญาณ 50+ · ไม่เกิน 2 Divine |
 
-<p align="center"><img src="docs/readme/divider.png" width="216" alt=""></p>
-
-## <img src="docs/readme/ico-can.png" width="32" align="top" alt=""> ทำอะไรได้
+### <img src="docs/readme/ico-can.png" width="32" align="top" alt=""> ทำอะไรได้
 
 - **พิมพ์ภาษาคน:** ไทย อังกฤษ คำย่อ คำทับศัพท์ และคำที่พิมพ์ผิดบ่อย เช่น `มูฟ 30` `allres` `ias` ([คำที่รู้จัก](docs/parser-rules.md))
 - **วางไอเทมจากเกม:** เลือกค่าสำคัญให้สูงสุด 5 ตัว ตั้งขั้นต่ำที่ 90% ของชิ้นนั้น ([วิธีอ่าน](docs/item-paste.md))
@@ -52,21 +69,17 @@
 - **กุญแจและของลงดัน:** บาร์ย่า อัลติเมทั่ม บรีชสโตน แท็บเล็ต เรลิค และอีกหลายอย่าง ([รายชื่อ](docs/parser-rules.md))
 - **แก้ละเอียดเอง:** เพิ่มสเตตัสเป็นกลุ่ม และตั้งฟิลเตอร์ราคา เลเวล DPS ผู้ขาย ลีก ได้ครบในแท็บด้านล่าง
 
-<p align="center"><img src="docs/readme/divider.png" width="216" alt=""></p>
-
-## <img src="docs/readme/ico-know.png" width="32" align="top" alt=""> ควรรู้
+### <img src="docs/readme/ico-know.png" width="32" align="top" alt=""> ควรรู้
 
 - **เรียงตามผลรวม:** ลิงก์สั่งเรียงให้ไม่ได้ บนเว็บเทรดให้กดคำว่า **Sum** ใต้ไอเทมชิ้นไหนก็ได้
 - **ข้อมูลที่เก็บ:** เว็บจดคำที่ค้น เงื่อนไขที่ได้ และคำตอบว่าเจอไหม ไว้ปรับปรุงตัวช่วย ปิดได้ตั้งแต่เข้าครั้งแรกหรือในแท็บตั้งค่า ([เก็บอะไร เก็บยังไง](docs/web.md))
 - **เจอที่ผิดหรืออยากได้อะไรเพิ่ม:** ส่งข้อความได้ในแท็บ **ตั้งค่า** ของเว็บ
 
-<p align="center"><img src="docs/readme/divider.png" width="216" alt=""></p>
-
 <a id="dev"></a>
 
-## <img src="docs/readme/ico-dev.png" width="32" align="top" alt=""> สำหรับคนหรือ AI ที่รับงานต่อ
+### <img src="docs/readme/ico-dev.png" width="32" align="top" alt=""> สำหรับคนหรือ AI ที่รับงานต่อ
 
-In short: Thai or English text, or an item copied in game, becomes a `trade2` search link. TypeScript and esbuild, no framework, no runtime dependencies. **AI agents: start with [AGENTS.md](AGENTS.md).**
+ข้อความไทยหรืออังกฤษ หรือไอเทมที่ก๊อปจากเกม กลายเป็นลิงก์ค้นหา `trade2` เขียนด้วย TypeScript กับ esbuild ไม่ใช้เฟรมเวิร์ก **AI เริ่มที่ [AGENTS.md](AGENTS.md)**
 
 | อยากรู้ | อ่าน |
 |---|---|
@@ -154,6 +167,95 @@ memory/                ความจำของโปรเจกต์: ถ�
 
 </details>
 
-## ลิขสิทธิ์
+### ลิขสิทธิ์
 
 ข้อมูลและชื่อในเกมเป็นของ Grinding Gear Games ที่มาของไฟล์ข้อมูลและสัญญาอนุญาตอยู่ใน [NOTICE.md](NOTICE.md) ภาพพิกเซลในหน้านี้และในเว็บวาดขึ้นเองทั้งหมด ไม่ได้ใช้โลโก้หรือภาพของเกม
+
+<p align="center"><img src="docs/readme/divider.png" width="216" alt=""></p>
+
+<a id="english"></a>
+
+# English
+
+<p>
+  <a href="https://poe2-search-helper.pages.dev"><img src="docs/readme/btn-open-en.png" height="40" alt="Open site"></a>
+  <a href="CHANGELOG.md"><img src="docs/readme/btn-new-en.png" height="40" alt="What's new"></a>
+  <a href="#dev-en"><img src="docs/readme/btn-dev-en.png" height="40" alt="Develop"></a>
+</p>
+
+Made for phones, and it works on a computer too. No sign-up, nothing to install. The site's menus are in Thai, but you can type your search in English.
+
+### <img src="docs/readme/ico-how.png" width="32" align="top" alt=""> How to use it
+
+1. Open **[poe2-search-helper.pages.dev](https://poe2-search-helper.pages.dev)** and tap the first card, **พิมพ์หรือวางไอเทม** (type or paste an item).
+2. Type what you want, or copy an item in the game with `Ctrl+C` and paste it. Then tap **ค้นหา** (search).
+3. Check the conditions it found and change any of them. Then tap **เปิดเว็บเทรด** (open the trade site).
+
+| Type this | Get this |
+|---|---|
+| `amulet +3 minion skills, 50 spirit, under 2 divine` | Amulet · minion skills 3+ · Spirit 50+ · up to 2 Divine |
+| `ring best value life ele res chaos res` | Rings with a high combined total of those stats |
+| `waystone t15 pack size 30` | Waystones · tier 15+ · pack size 30%+ |
+
+### <img src="docs/readme/ico-can.png" width="32" align="top" alt=""> What it does
+
+- **Plain words:** Thai, English, short forms and common typos, such as `allres` or `ias` ([words it knows](docs/parser-rules.md))
+- **Items from the game:** it picks up to 5 stats that matter and sets each minimum to 90% of your item's value ([how](docs/item-paste.md))
+- **Best value:** type `best value` and it scores the combined stats for you ([the maths](docs/best-value.md))
+- **Item slots:** choose one of 6 build styles, then one of 17 slots ([all sets](docs/kits.md))
+- **Keys and endgame items:** Barya, Ultimatum, Breachstone, Tablet, Relic and more ([list](docs/parser-rules.md))
+- **Fine tuning:** stat groups, price, level, DPS, seller and league are all in the tabs at the bottom
+
+### <img src="docs/readme/ico-know.png" width="32" align="top" alt=""> Good to know
+
+- **Sorting by total:** a link can't do it. On the trade site, tap **Sum** under any item.
+- **What is stored:** the site records your search text, the conditions it found and whether you found the item, to improve the helper. You can turn this off on your first visit or in the settings tab ([details, in Thai](docs/web.md)).
+- **Something wrong or missing?** Send a message from the **ตั้งค่า** (settings) tab.
+
+<a id="dev-en"></a>
+
+### <img src="docs/readme/ico-dev.png" width="32" align="top" alt=""> For developers and AI agents
+
+Thai or English text, or an item copied in game, becomes a `trade2` search link. TypeScript and esbuild, no framework, no runtime dependencies. Most docs are in Thai. **AI agents: start with [AGENTS.md](AGENTS.md).**
+
+| Looking for | Read |
+|---|---|
+| Working rules and easy mistakes | [AGENTS.md](AGENTS.md) |
+| Where the work stands | [memory/index.md](memory/index.md) |
+| What changed in each version | [CHANGELOG.md](CHANGELOG.md) |
+| A guide for each part | [docs/](docs/README.md) |
+| The Cloudflare site and its search log | [docs/web.md](docs/web.md) |
+| How the pictures here are made | [docs/readme/](docs/readme/README.md) |
+
+<details>
+<summary><b>Run it locally</b></summary>
+
+Needs Node.js 22 or later. Python 3 is only for rebuilding data or pictures.
+
+```
+npm install
+npm run check        # typecheck, all tests and build: run before every change goes out
+npm run build        # writes the page to dist/
+npm run watch        # rebuilds on save
+npm test             # tests only
+```
+
+To view it: `python3 -m http.server -d dist`, then open http://localhost:8000. Opening the file directly won't work, because the page loads JSON files.
+
+</details>
+
+<details>
+<summary><b>Making a change</b></summary>
+
+1. Change the code and add a test in `tests/`.
+2. `npm run check` must pass.
+3. Update the README, the matching file in `docs/`, `memory/log.md` and `memory/index.md`.
+4. Add an entry at the top of `CHANGELOG.md` and raise `version` in `package.json`.
+5. **The owner accepts first.** A push to `main` updates the website at once.
+6. If the site's look changed, remake the README pictures ([docs/readme/](docs/readme/README.md)).
+
+</details>
+
+### Credits
+
+Game data and names belong to Grinding Gear Games. Stats, item names and mod texts come from [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), and Thai game terms from [poe2db.tw](https://poe2db.tw/th/Resistances). Sources and licences are in [NOTICE.md](NOTICE.md). All pixel art here and on the site is our own, with no game logos or art.
