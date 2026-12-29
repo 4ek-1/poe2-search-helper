@@ -9,6 +9,7 @@ import {
   PCT_GLOBAL, PCT_SWAP, PCT_WORDS, RARITY_BLANK, RARITY_WORDS, REQ_LEVEL, SPELLING, ENDGAME_SPELLING, STAT_RULES, SUM_BARE, SUM_MARKER,
   WEAPON_LOCAL, SALE_RULES, STATUS_RULES,
 } from './rules';
+import { MAX_MARK, shorthand } from './shorthand';
 
 const NUM = '(\\d+(?:\\.\\d+)?)';
 const PRICE_BEFORE = new RegExp(
@@ -33,6 +34,11 @@ interface Num { s: number; e: number; v: number; used: boolean }
 /** Words that may stand between a number and its stat in item-mod wording. */
 const MOD_GAP = /^\s*%?(?:\s*(?:increased|inc\.?|reduced|more|less|to|total|maximum|max|of|global|additional|\+))*\s*$/;
 
+/** A number this big for "physical damage" (no %) is the weapon's physical DPS: the % mod never rolls that high. */
+const PDPS_FROM = 400;
+/** What stands between two stats that are either one: "/", "หรือ", "or" (numbers aside). */
+const OR_GAP = /^\s*(?:\/|หรือ|or)\s*$/;
+const GAP_NUMBERS = new RegExp(`${MAX_MARK}?\\s*\\+?\\d+(?:\\.\\d+)?\\s*%?\\+?|ขึ้นไป`, 'g');
 const ALL_RES = '#% total Resistance';
 const EACH_RES = ['Fire', 'Cold', 'Lightning', 'Chaos'].map((e) => `#% total to ${e} Resistance`);
 
@@ -53,7 +59,8 @@ export function ruleParse(text: string): ParsedRequest {
     return w;
   });
   if (list) return list;
-  let t = ' ' + [...ENDGAME_SPELLING, ...SPELLING].reduce((x, [re, to]) => x.replace(re, to), norm(text).replace(/[，、]/g, ',')) + ' ';
+  const spelled = [...ENDGAME_SPELLING, ...SPELLING].reduce((x, [re, to]) => x.replace(re, to), norm(text).replace(/[，、]/g, ','));
+  let t = ' ' + shorthand(spelled) + ' ';
   // on boots a bare "ความเร็ว" is movement speed
   if (BOOTS.test(t)) t = t.replace(BARE_SPEED, 'ความเร็วเคลื่อนที่');
   const orig = t;
@@ -274,9 +281,12 @@ export function ruleParse(text: string): ParsedRequest {
   // pair stats with numbers: closest pairs first, a number just after its word wins a tie
   const pairs: Array<[Hit, Num, number]> = [];
   for (const h of hits) {
-    if (h.neg) continue;
+    // the Sand Disk mod is a yes/no line: it takes no number
+    if (h.neg || (h.ref && !h.ref.includes('#'))) continue;
     for (const n of nums) {
       if (n.used) continue;
+      // a number does not reach over a spaced "+" ("and") to the stat after it
+      if (n.e <= h.s && /\s\+\s/.test(t.slice(n.e, h.s))) continue;
       let d = dist(h, n);
       // "8% increased maximum life": only mod words between the number and the stat
       if (d > NUMBER_REACH && n.e <= h.s && MOD_GAP.test(orig.slice(n.e, h.s))) d = NUMBER_REACH;
@@ -291,12 +301,19 @@ export function ruleParse(text: string): ParsedRequest {
   const armourCat = cat.startsWith('armour') || !cat;
   const pos: ParsedStat[] = [];
   const posAt: number[] = [];
+  const posHit: Hit[] = [];
   const neg: ParsedStat[] = [];
   for (const h of hits) {
     if (h.neg) { neg.push({ ref: h.ref, want: h.want }); continue; }
     const n = numOf.get(h) ?? null;
+    const atMost = !!n && orig.slice(0, n.s).trimEnd().endsWith(MAX_MARK);
     // a percent ("ชีวิต 10%", "increased armour 80") means the "% increased" stat
     const pct = (n && /^\s*%/.test(orig.slice(n.e))) || PCT_WORDS.test(orig.slice(Math.max(0, h.s - 22), h.s));
+    // "physical dmg 950"
+    if (n && !pct && h.ref === '#% increased Physical Damage' && n.v >= PDPS_FROM) {
+      filters['equipment_filters.pdps'] = atMost ? { max: n.v } : { min: n.v };
+      continue;
+    }
     const sw = pct ? PCT_SWAP.find(([from]) => from === (h.fkey || h.ref)) : undefined;
     if (sw) {
       h.fkey = undefined;
@@ -313,11 +330,13 @@ export function ruleParse(text: string): ParsedRequest {
     // "คทา spirit 150": the sceptre's own Spirit, never part of a weighted sum
     if (n && cat === 'weapon.sceptre' && h.ref === '# to Spirit') { delete h.ref; h.fkey = 'equipment_filters.spirit'; h.bound = 'min'; }
     if (h.fkey) {
-      if (n) filters[h.fkey] = { [h.bound || 'min']: n.v };
+      if (n) filters[h.fkey] = { [atMost ? 'max' : h.bound || 'min']: n.v };
       continue;
     }
     const min = n ? n.v : (/Empty/.test(h.ref!) ? 1 : (count != null && each ? +each[1] : null));
-    pos.push(h.rank ? { ref: h.ref, want: h.want, min, rank: h.rank } : { ref: h.ref, want: h.want, min });
+    const range = atMost ? { min: null, max: min } : { min };
+    pos.push(h.rank ? { ref: h.ref, want: h.want, ...range, rank: h.rank } : { ref: h.ref, want: h.want, ...range });
+    posHit.push(h);
     posAt.push(h.e <= countAt && countAt - h.e <= 3 && !t.slice(h.e, countAt).trim() ? countAt : h.s);
   }
 
@@ -340,6 +359,24 @@ export function ruleParse(text: string): ParsedRequest {
     }
     if (inCount.length < 2) { main = pos; inCount = []; }
   }
+  // "a / b" or "a หรือ b": one of them is enough, each such chain is its own "at least 1" group
+  const either: ParsedStat[][] = [];
+  if (count == null && !useSum && !weighted) {
+    for (let i = 0; i < pos.length;) {
+      let j = i;
+      while (j + 1 < pos.length && OR_GAP.test(t.slice(posHit[j].e, posHit[j + 1].s).replace(GAP_NUMBERS, ' '))) j++;
+      if (j > i) {
+        const chain = pos.slice(i, j + 1);
+        // a number written once at the end ("life / es 100") covers the ones before it
+        for (let k = chain.length - 2; k >= 0; k--) {
+          if (chain[k].min == null && chain[k].max == null) Object.assign(chain[k], { min: chain[k + 1].min, max: chain[k + 1].max });
+        }
+        either.push(chain);
+      }
+      i = j + 1;
+    }
+    if (either.length) main = pos.filter((p) => !either.some((c) => c.includes(p)));
+  }
   // "best" or "sum" with one stat: a sum of just that stat, so the site shows "Sum" on every
   // result and tapping it sorts by the roll (a link can't carry the sort itself)
   const single = pos.length === 1 && !inCount.length && (best || (!!sm && !!sumAt));
@@ -351,6 +388,7 @@ export function ruleParse(text: string): ParsedRequest {
   } else {
     out.stats = main;
     if (inCount.length) out.groups.push({ type: 'count', min: count, stats: inCount });
+    for (const chain of either) out.groups.push({ type: 'count', min: 1, stats: chain });
   }
   if (neg.length) out.groups.push({ type: 'not', stats: neg });
   endgameLevel(out, filters);

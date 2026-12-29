@@ -19,6 +19,7 @@ export const PRE_CATEGORY: readonly CatRule[] = [
 
 export const STAT_RULES: readonly StatRule[] = [
   // specific words first: they contain words that later rules also match
+  [/(vampiricsanddisk)/, 'Your Sand Disks are Vampiric'], // token made by shorthand.ts
   [/(armou?r (?:also )?(?:applies |applying )?to ele(?:mental)?(?: damage| dmg)?|เกราะ(?:กัน|ส่งผล(?:ต่อ)?|ใช้กับ)\s?(?:(?:ความเสียหาย|ดาเมจ)\s?)?(?:ธาตุ|อีเลเมนทัล))/, '#% of Armour also applies to Elemental Damage'],
   [/((?:es|energy shield) recharge(?: rate)?|รีชาร์จ\s?(?:โล่\S*|es))/, '#% increased Energy Shield Recharge Rate'],
   // penetration before the resistance words: "เจาะต้านไฟ" contains "ต้านไฟ"
@@ -59,10 +60,10 @@ export const STAT_RULES: readonly StatRule[] = [
   [/((?:adds?|added|flat)\s(?:\d+\s(?:to|-)\s\d+\s)?chaos(?: damage| dmg)?|เพิ่ม\s?(?:ดาเมจ|ความเสียหาย)\s?เคออส)/, 'Adds # to # Chaos Damage to Attacks'],
   // skill levels; "+2 spell" on its own means spell skills too
   [/(spell skills?|สกิล(?:เวท(?:มนตร์)?|สเปล)|(?<=\+\s?\d{1,2}\s?)(?:spells?|เวท|สเปล)(?!\s?(?:damage|dmg|crit|ดาเมจ))|(?<!ดาเมจ|ความเสียหาย|คริ\S{0,6})เวท(?=\s?\+\s?\d))(?:\s?ทุกสกิล)?/, '# to Level of all Spell Skills'],
-  [/(minion skills?|สกิลมิเนียน|สกิลสมุน|(?<=\+\s?\d{1,2}\s?)(?:minions?|มิเนียน|สมุน))(?:\s?ทุกสกิล)?/, '# to Level of all Minion Skills'],
-  [/(projectile skills?|สกิลโพรเจกไทล์|สกิลกระสุน|(?<=\+\s?\d{1,2}\s?)(?:projectiles?|proj)(?!\s?speed))(?:\s?ทุกสกิล)?/, '# to Level of all Projectile Skills'],
-  [/(melee skills?|สกิลประชิด|สกิลระยะประชิด|(?<=\+\s?\d{1,2}\s?)melee)(?:\s?ทุกสกิล)?/, '# to Level of all Melee Skills'],
-  [/(attack skills?|สกิลโจมตี|(?<=\+\s?\d{1,2}\s?)attacks?(?!\s?speed))(?:\s?ทุกสกิล)?/, '# to Level of all Attack Skills'],
+  [/(minion skills?|สกิลมิเนียน|สกิลสมุน|(?<=\+\s?\d{1,2}\s?)(?:minions?|มิเนียน|สมุน)|(?<![a-z])minions?(?=\s?\+?\s?[1-9]\+?(?![\d%.])))(?:\s?ทุกสกิล)?/, '# to Level of all Minion Skills'],
+  [/(projectile skills?|สกิลโพรเจกไทล์|สกิลกระสุน|(?<=\+\s?\d{1,2}\s?)(?:projectiles?|proj)(?!\s?speed)|(?<![a-z])(?:projectiles?|proj)(?=\s?\+?\s?[1-9]\+?(?![\d%.])))(?:\s?ทุกสกิล)?/, '# to Level of all Projectile Skills'],
+  [/(melee skills?|สกิลประชิด|สกิลระยะประชิด|(?<=\+\s?\d{1,2}\s?)melee|(?<=(?<![\d.])[1-9]\+\s?)melee|(?<![a-z])melee(?=\s?\+?\s?[1-9]\+?(?![\d%.])))(?:\s?ทุกสกิล)?/, '# to Level of all Melee Skills'],
+  [/(attack skills?|สกิลโจมตี|(?<=\+\s?\d{1,2}\s?)attacks?(?!\s?speed)|(?<![a-z])attacks?(?=\s?\+?\s?[1-9]\+?(?![\d%.])))(?:\s?ทุกสกิล)?/, '# to Level of all Attack Skills'],
   [/(all skills|ทุกสกิล|สกิลทั้งหมด)/, '# to Level of all Skills'],
   // crit for spells or attacks, before plain crit
   [/(spell crit(?:ical)?(?: hit)? (?:damage|dmg|multi\w*|bonus)|(?:ดาเมจ|ความเสียหาย)\s?คริ\S*\s?(?:ของ)?เวท)/, '#% increased Critical Spell Damage Bonus'],
@@ -179,11 +180,11 @@ export const CATEGORY_RULES: readonly CatRule[] = [
   [/(claws?|กรงเล็บ)/, 'weapon.claw'],
   [/(flail)/, 'weapon.flail'],
   [/(talisman|ทาลิสแ?มั?น)/, 'weapon.talisman'],
-  [/((?:two[- ]hand(?:ed)?|2h|สองมือ)\s?(?:mace|กระบอง|ค้อน|เมซ)|(?:mace|กระบอง|ค้อน|เมซ)\s?(?:two[- ]hand(?:ed)?|2h|สองมือ))/, 'weapon.twomace'],
+  [/(great[\s-]?maces?|(?:two[- ]hand(?:ed)?|2h|สองมือ)\s?(?:mace|กระบอง|ค้อน|เมซ)|(?:mace|กระบอง|ค้อน|เมซ)\s?(?:two[- ]hand(?:ed)?|2h|สองมือ))/, 'weapon.twomace'],
   [/(mace|กระบอง|ค้อน|เมซ)/, 'weapon.onemace'],
-  [/((?:two[- ]hand(?:ed)?|2h|สองมือ)\s?(?:sword|ดาบ)|(?:sword|ดาบ)\s?(?:two[- ]hand(?:ed)?|2h|สองมือ))/, 'weapon.twosword'],
+  [/(great[\s-]?swords?|เกรท?\s?(?:ซอร์ด|สอร์ด)|(?:two[- ]hand(?:ed)?|2h|สองมือ)\s?(?:sword|ดาบ)|(?:sword|ดาบ)\s?(?:two[- ]hand(?:ed)?|2h|สองมือ))/, 'weapon.twosword'],
   [/(sword|ดาบ)/, 'weapon.onesword'],
-  [/((?:two[- ]hand(?:ed)?|2h|สองมือ)\s?(?:axe|ขวาน)|(?:axe|ขวาน)\s?(?:two[- ]hand(?:ed)?|2h|สองมือ))/, 'weapon.twoaxe'],
+  [/(great[\s-]?axes?|(?:two[- ]hand(?:ed)?|2h|สองมือ)\s?(?:axe|ขวาน)|(?:axe|ขวาน)\s?(?:two[- ]hand(?:ed)?|2h|สองมือ))/, 'weapon.twoaxe'],
   [/(\baxe\b|ขวาน)/, 'weapon.oneaxe'],
   [/(jewel|จิวเวล|อัญมณี)/, 'jewel'],
   [/(charm|ชาร์ม|ของขลัง)/, 'flask.charm'],
@@ -485,6 +486,8 @@ export const SPELLING: ReadonlyArray<readonly [RegExp, string]> = [
   [/คริติ?คอล|คริติคัล/g, 'คริติคอล'],
   [/(\d)\s?(?:เปอร์\s?เซ็?นต์?|เปอร์เซ็น|percent)/g, '$1%'],
   [/เอ๊ก(?:ซ์)?/g, 'เอ็กซ์'],
+  [/(?:สกิล\s?)?(?:เมลี่?(?!ย)|เมรี่?(?!ย)|เมเล่|เมเลย์)(?:\s?สกิล)?/g, ' melee skill '],
+  [/(\d)บวก/g, '$1+'],
   [/([a-z]{2,})(\d)/g, '$1 $2'],
   [/(\d)([a-z]{2,})/g, '$1 $2'],
   [/([ก-ฮะ-์])(\d)/g, '$1 $2'],

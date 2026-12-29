@@ -176,3 +176,10 @@
 - By: Claude
 - Did: เจ้าของรับ → อัปเดตหน้า claude.ai เป็นรุ่นเดียวกับเว็บ
 - Checked: ไฟล์ที่เสิร์ฟตรงกับไฟล์ที่ทดสอบ · ยังไม่ได้ลองบน claude.ai จริง: บอทอ่านคำค้น และการเขียนบันทึก
+
+## [2026-12-30] release | 3.5.0 คำค้นแบบย่อ (+ / > <) และ sandblast vampiric
+- By: Claude
+- Did: `src/parse/shorthand.ts` ใหม่, `ruleParser.ts`, `rules.ts`, `claudeParser.ts`, `tests/shorthand.test.ts`, `docs/parser-rules.md`
+- Why: เจ้าของขอให้ตัวย่อได้ผลคงที่: `+` = และ, `/` = หรือ, `2+` = 2 ขึ้นไป, เครื่องหมายมากกว่า/น้อยกว่า และให้ขึ้นเว็บเมื่อแก้เสร็จ
+- Checked: typecheck และเทสต์ผ่าน · ลิงก์ตัวอย่างเปิดบนเว็บเทรดจริงแล้วได้ของตรงเงื่อนไข · build ทำบน Cloudflare ตอน push (เครื่องคลาวด์ไม่มี esbuild)
+- Next: ลองเว็บจริงหลัง push

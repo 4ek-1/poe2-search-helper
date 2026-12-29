@@ -47,6 +47,8 @@ where STAT = {"key": number from search_stats, "type": "pseudo"|"explicit"|"impl
 - weight2: a weighted sum, e.g. "resistances plus life total 150" = weight2 group min 150, each stat weight 1 (use other weights when asked). Prefer weight2 over weight.
 - not: stats the item must not have ("no chaos res", "ไม่เอา ...").
 - if: stats that are optional but must be in range when present.
+Player shorthand: "a + b" with spaces means both; "a/b" or "หรือ" means either one, so use a count group with min 1 ("melee/attack skill +4/+2" = count min 1: melee skills min 4, attack skills min 2, in that order); a number with "+" stuck after it ("2+") means that much or more; ">" means more than, "<" after a stat means at most (set max).
+"sandblast vampiric" (any spacing or order) is the single stat "Your Sand Disks are Vampiric". A greatsword is weapon.twosword. "Physical damage" of 400 or more with no % is the weapon's physical DPS: use the equipment_filters.pdps filter, not a stat.
 A character level limit ("เลเวลตัวละครไม่เกิน 26", "level req 26") is the req_filters.lvl max, never a price.
 A pasted list headed "Required" / "Optional" (a build site's filters): put every Required stat in "stats"; "≥ 1" is its minimum, "Local" means the local stat, "Pseudo" the pseudo type. Optional stats are not required: when the request asks for at least N of them all, put them in a count group with min N minus the number of Required stats; for "ผลรวม"/sum add a weight2 group with min null over all listed stats.
 Set a filter, price, rarity or ilvl only when the request itself asks for it; never add one as a guess.
