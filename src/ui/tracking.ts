@@ -4,6 +4,7 @@
  *   first visit      one note above the bottom bar says so, with "no" right next to "ok"
  *   owner's device   sends to the owner's database (ui/owner.ts): no note, no bot check
  */
+import { say, t } from '../i18n';
 import { useSink } from '../log';
 import { flush, forget, isOwner, onNeedPass, ownerPassOk, read, webSink, write } from '../web/client';
 import { cancelCheck, check, initBotCheck, showTick } from './botcheck';
@@ -19,9 +20,13 @@ export const sending = (): boolean => read(OFF_KEY) === null;
 const show = (id: string, on: boolean): void => { $(id).classList.toggle('hidden', !on); };
 
 function words(): string {
-  if (!sending()) return 'เครื่องนี้ไม่ส่งข้อมูลการค้นหา ยังค้นหาได้ตามปกติ';
-  if (isOwner()) return ownerPassOk() ? 'เครื่องนี้จดลงฐานของเจ้าของ' : 'รหัสเจ้าของใช้ไม่ได้แล้ว ใส่ใหม่ในการ์ดข้างล่าง ระหว่างนี้เก็บไว้ในเครื่องก่อน';
-  return 'จดคำที่พิมพ์ ฟิลเตอร์ที่ได้ และคำตอบว่าเจอไหม ไว้ปรับปรุงตัวช่วย ไม่เก็บชื่อหรือเลข IP อย่าพิมพ์ข้อมูลส่วนตัว';
+  if (!sending()) return t('เครื่องนี้ไม่ส่งข้อมูลการค้นหา ยังค้นหาได้ตามปกติ', 'This device sends no search data. Searching works as usual.');
+  if (isOwner()) {
+    return ownerPassOk() ? t('เครื่องนี้จดลงฐานของเจ้าของ', 'This device records to the owner\'s database')
+      : t('รหัสเจ้าของใช้ไม่ได้แล้ว ใส่ใหม่ในการ์ดข้างล่าง ระหว่างนี้เก็บไว้ในเครื่องก่อน', 'The owner code no longer works. Enter it again in the card below; until then searches stay on this device.');
+  }
+  return t('จดคำที่พิมพ์ ฟิลเตอร์ที่ได้ และคำตอบว่าเจอไหม ไว้ปรับปรุงตัวช่วย ไม่เก็บชื่อหรือเลข IP อย่าพิมพ์ข้อมูลส่วนตัว',
+    'Records what you type, the filters it becomes and your "found it?" answer, to improve the helper. No name or IP address is kept. Do not type personal information.');
 }
 
 let onChange: () => void = () => {};
@@ -40,7 +45,7 @@ export function refresh(): void {
   show('lognote', on && !isOwner());
   show('firstnote', on && !isOwner() && read(SEEN_KEY) === null);
   showTick();
-  $('senddatanote').textContent = words();
+  say($('senddatanote'), words);
   for (const b of $('senddata').querySelectorAll<HTMLElement>('[data-send]')) {
     const chosen = (b.dataset.send === 'on') === sending();
     b.classList.toggle('on', chosen);

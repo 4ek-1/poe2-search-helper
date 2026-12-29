@@ -3,6 +3,7 @@
  * "เน้นชีวิต", "ชีวิตอย่างน้อย 120"). The item gives the stats; the words can set the
  * price, change a minimum, add a stat, or turn the main stats into a best-value sum.
  */
+import { t } from '../i18n';
 import { findRef } from '../stats/stats';
 import type { ParsedRequest, ParsedStat } from '../types';
 import { sameStat, weightedGroup, type WStat } from './bestValue';
@@ -61,7 +62,7 @@ export function pastedRequest(itemText: string, extra: string): { req: ParsedReq
       });
       req.stats = req.stats.filter((s) => s.off);
       (req.groups ||= []).unshift(weightedGroup(ws));
-      notes.push(w.ranks?.length ? 'ผลรวมถ่วงน้ำหนักตามอันดับที่ให้' : 'ผลรวมถ่วงน้ำหนัก (คุ้มค่าที่สุด)');
+      notes.push(w.ranks?.length ? t('ผลรวมถ่วงน้ำหนักตามอันดับที่ให้', 'weighted sum by your ranks') : t('ผลรวมถ่วงน้ำหนัก (คุ้มค่าที่สุด)', 'weighted sum (best value)'));
     }
   }
   return { req, note: notes.join(' · ') };

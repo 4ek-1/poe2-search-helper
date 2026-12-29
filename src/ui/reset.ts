@@ -6,6 +6,7 @@
  * and seller. No confirm dialog: a thin see-through "ย้อนคืน" (undo) strip shows right on top of the
  * bottom bar for 5 seconds, the seconds counting down on its button and a gold line shrinking.
  */
+import { t } from '../i18n';
 import { logEnd } from '../log';
 import { dropStatusOverride } from '../parse/apply';
 import { newGroup, snap, st } from '../state';
@@ -72,7 +73,7 @@ export function initReset(): void {
     Object.assign(st, JSON.parse(saved));
     hideUndo();
     redraw();
-    setStatus('คืนเงื่อนไขเดิมแล้ว');
+    setStatus(() => t('คืนเงื่อนไขเดิมแล้ว', 'Your search is back.'));
   });
   onOutput(() => { $<HTMLButtonElement>('reset').disabled = conditionCount() === 0; });
 }

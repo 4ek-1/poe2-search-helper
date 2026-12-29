@@ -22,7 +22,8 @@
 | ฝั่งหน้าเว็บ: เก็บในเครื่องแล้วส่งครั้งเดียว | `src/web/client.ts` |
 | สวิตช์ส่ง/ไม่ส่ง ข้อความครั้งแรก · กล่องเช็กบอท · ฟอร์มฟีดแบ็ก · การ์ดเจ้าของ | `src/ui/tracking.ts` · `botcheck.ts` · `contact.ts` · `owner.ts` |
 | สคริปต์สำรองลง Google Drive รายวัน | `scripts/google/Code.gs` → [drive-backup.md](drive-backup.md) |
-| response headers (CSP ฯลฯ) · `font-src` มี `data:` เพราะฟอนต์พิกเซลอยู่ในตัวหน้า · `script-src`/`frame-src` มี challenges.cloudflare.com เพราะ Turnstile | `scripts/build.mjs` → `dist/_headers` |
+| response headers (CSP ฯลฯ) · `font-src` มี `data:` เพราะฟอนต์พิกเซลอยู่ในตัวหน้า · `script-src`/`frame-src` มี challenges.cloudflare.com เพราะ Turnstile · `script-src` **ไม่มี `'unsafe-inline'`**: สคริปต์ต้องเป็นไฟล์ `app.<hash>.js` เสมอ ห้ามใส่ `<script>` หรือ `onclick=` ในหน้า · มี HSTS, X-Frame-Options DENY, Permissions-Policy | `scripts/build.mjs` → `dist/_headers` |
+| หน้า claude.ai (ไฟล์เดียว สคริปต์อยู่ข้างใน มี meta `claude:search`) | `scripts/build.mjs` → `dist-artifact/` |
 | ไอคอนแท็บและหน้าจอมือถือ (`favicon.*`, `apple-touch-icon.png`, `icon-*.png`, `site.webmanifest`) | `scripts/art/favicon.mjs` → `dist/` |
 | Worker ของ Pages และเส้นทางที่เรียกมัน (`/api/*` เท่านั้น) | `scripts/build.mjs` → `dist/_worker.js`, `dist/_routes.json` |
 | เทสต์ | `tests/web.test.ts`, `tests/backup.test.ts` (ฐานจำลอง `tests/webdb.ts`) |

@@ -1,3 +1,4 @@
+import { onLang, t } from '../i18n';
 import { addStats, applyFilters } from '../parse/apply';
 import { PRESETS } from '../presets';
 import { newGroup, snap, st } from '../state';
@@ -7,8 +8,13 @@ import { renderGroups } from './groups';
 import { openMode } from './quickmenu';
 
 /** Ready-made search chips (shortcuts tab). Each press adds its group and filters. */
+function render(): void {
+  $('presets').innerHTML = PRESETS.map((p, i) => `<button class="chip" data-p="${i}" title="${esc(t(p.tip, p.tipEn))}">${esc(t(p.th, p.en))}</button>`).join('');
+}
+
 export function initPresets(): void {
-  $('presets').innerHTML = PRESETS.map((p, i) => `<button class="chip" data-p="${i}" title="${esc(p.tip)}">${esc(p.th)}</button>`).join('');
+  render();
+  onLang(render);
   $('presets').addEventListener('click', (ev) => {
     const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-p]');
     if (!b) return;
@@ -24,6 +30,7 @@ export function initPresets(): void {
     if (p.filters) applyFilters(st, p.filters);
     renderGroups(); renderFilters(); snap();
     openMode('preset');
-    setStatus(`เพิ่มชุด "${p.th}" แล้ว แก้ตัวเลขได้ที่แท็บสเตตัส กดเปิดเว็บเทรดด้านล่างได้เลย`);
+    setStatus(() => t(`เพิ่มชุด "${p.th}" แล้ว แก้ตัวเลขได้ที่แท็บสเตตัส กดเปิดเว็บเทรดด้านล่างได้เลย`,
+      `Added "${p.en}". Change the numbers in the Stats tab, or open the trade site below.`));
   });
 }

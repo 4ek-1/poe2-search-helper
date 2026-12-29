@@ -10,18 +10,20 @@
  * sceptres carry minion levels and Spirit, rings and belts are life and resistances.
  * Stats are named by their English trade text (as in parse/rules.ts).
  */
+import { t } from './i18n';
 import { weightedGroup, type WStat } from './parse/bestValue';
 import type { ParsedRequest, ParsedStat } from './types';
 
 export type Style = 'life' | 'attack' | 'ranged' | 'spell' | 'minion' | 'es';
 
-export const STYLES: ReadonlyArray<readonly [Style, string, string]> = [
-  ['life', 'ทั่วไป', 'ชีวิต + ต้านทาน เหมาะกับแทบทุกบิลด์'],
-  ['attack', 'ตีประชิด', 'ชีวิต + ต้านทาน + เลเวลสกิลประชิด ตีไว'],
-  ['ranged', 'ธนู/ยิง', 'ชีวิต + ต้านทาน + เลเวลสกิลโพรเจกไทล์ ตีไว'],
-  ['spell', 'สายเวท', 'โล่พลังงาน + ต้านทาน + สกิลเวท ร่ายเร็ว'],
-  ['minion', 'มิเนียน', 'ชีวิต + ต้านทาน + สกิลมิเนียน Spirit'],
-  ['es', 'ES ล้วน', 'โล่พลังงาน + ต้านทาน'],
+/** [id, Thai name, Thai note, English name, English note] */
+export const STYLES: ReadonlyArray<readonly [Style, string, string, string, string]> = [
+  ['life', 'ทั่วไป', 'ชีวิต + ต้านทาน เหมาะกับแทบทุกบิลด์', 'General', 'Life + resistances, fits almost any build'],
+  ['attack', 'ตีประชิด', 'ชีวิต + ต้านทาน + เลเวลสกิลประชิด ตีไว', 'Melee', 'Life + resistances + melee skill levels and attack speed'],
+  ['ranged', 'ธนู/ยิง', 'ชีวิต + ต้านทาน + เลเวลสกิลโพรเจกไทล์ ตีไว', 'Ranged', 'Life + resistances + projectile skill levels and attack speed'],
+  ['spell', 'สายเวท', 'โล่พลังงาน + ต้านทาน + สกิลเวท ร่ายเร็ว', 'Spell', 'Energy shield + resistances + spell skills and cast speed'],
+  ['minion', 'มิเนียน', 'ชีวิต + ต้านทาน + สกิลมิเนียน Spirit', 'Minion', 'Life + resistances + minion skills and Spirit'],
+  ['es', 'ES ล้วน', 'โล่พลังงาน + ต้านทาน', 'Pure ES', 'Energy shield + resistances'],
 ];
 
 const LIFE = '+# total maximum Life', ES = '+# total maximum Energy Shield';
@@ -44,6 +46,7 @@ const local = (ref: string): WStat => ({ ref, want: 'local' });
 export interface Slot {
   id: string;
   th: string;
+  en: string;
   cat: string;
   /** rarity to search (rare unless the slot is mostly bought as something else) */
   rarity?: string;
@@ -56,26 +59,26 @@ export interface Slot {
 }
 
 export const SLOTS: readonly Slot[] = [
-  { id: 'boots', th: 'รองเท้า', cat: 'armour.boots', must: [{ ref: MS, min: 25 }], extra: {} },
-  { id: 'gloves', th: 'ถุงมือ', cat: 'armour.gloves', extra: { attack: [s(MELEE_LV), s(AS)], ranged: [s(AS)] } },
-  { id: 'helmet', th: 'หมวก', cat: 'armour.helmet', extra: { attack: [s(ARMOUR_ELE)], minion: [s(MINION_LV)] } },
-  { id: 'chest', th: 'เสื้อ', cat: 'armour.chest', extra: { attack: [s(ARMOUR_ELE)], minion: [s(SPIRIT)] } },
-  { id: 'shield', th: 'โล่', cat: 'armour.shield', extra: {} },
-  { id: 'focus', th: 'โฟกัส', cat: 'armour.focus', extra: { spell: [s(SPELL_LV), s(CS)], es: [s(SPELL_LV)], minion: [s(SPELL_LV)] } },
-  { id: 'belt', th: 'เข็มขัด', cat: 'accessory.belt', extra: {} },
-  { id: 'ring', th: 'แหวน', cat: 'accessory.ring', extra: { attack: [s(AS), s(ACC)], ranged: [s(AS), s(ACC)], spell: [s(CS)] } },
+  { id: 'boots', th: 'รองเท้า', en: 'Boots', cat: 'armour.boots', must: [{ ref: MS, min: 25 }], extra: {} },
+  { id: 'gloves', th: 'ถุงมือ', en: 'Gloves', cat: 'armour.gloves', extra: { attack: [s(MELEE_LV), s(AS)], ranged: [s(AS)] } },
+  { id: 'helmet', th: 'หมวก', en: 'Helmet', cat: 'armour.helmet', extra: { attack: [s(ARMOUR_ELE)], minion: [s(MINION_LV)] } },
+  { id: 'chest', th: 'เสื้อ', en: 'Body armour', cat: 'armour.chest', extra: { attack: [s(ARMOUR_ELE)], minion: [s(SPIRIT)] } },
+  { id: 'shield', th: 'โล่', en: 'Shield', cat: 'armour.shield', extra: {} },
+  { id: 'focus', th: 'โฟกัส', en: 'Focus', cat: 'armour.focus', extra: { spell: [s(SPELL_LV), s(CS)], es: [s(SPELL_LV)], minion: [s(SPELL_LV)] } },
+  { id: 'belt', th: 'เข็มขัด', en: 'Belt', cat: 'accessory.belt', extra: {} },
+  { id: 'ring', th: 'แหวน', en: 'Ring', cat: 'accessory.ring', extra: { attack: [s(AS), s(ACC)], ranged: [s(AS), s(ACC)], spell: [s(CS)] } },
   {
-    id: 'amulet', th: 'สร้อย', cat: 'accessory.amulet',
+    id: 'amulet', th: 'สร้อย', en: 'Amulet', cat: 'accessory.amulet',
     extra: { attack: [s(MELEE_LV)], ranged: [s(PROJ_LV), s(SPIRIT)], spell: [s(SPELL_LV), s(CS)], minion: [s(MINION_LV), s(SPIRIT)], es: [s(SPELL_LV)] },
   },
-  { id: 'quiver', th: 'ซองธนู', cat: 'armour.quiver', noDefence: true, extra: { '*': [s(PROJ_LV), s(AS), s(ATK_CRIT), s(ATK_CDMG)] } },
-  { id: 'sceptre', th: 'คทา', cat: 'weapon.sceptre', noDefence: true, extra: { '*': [s(MINION_LV), local(SPIRIT_PCT)] } },
-  { id: 'wand', th: 'วอนด์', cat: 'weapon.wand', noDefence: true, extra: { '*': [s(SPELL_LV), s(SPELL_DMG), s(CS), s(SPELL_CRIT)] } },
-  { id: 'staff', th: 'ไม้พลอง', cat: 'weapon.staff', noDefence: true, extra: { '*': [s(SPELL_LV), s(SPELL_DMG), s(CS), s(SPELL_CRIT)] } },
-  { id: 'twosword', th: 'ดาบสองมือ', cat: 'weapon.twosword', noDefence: true, extra: { '*': [local(PHYS), s(MELEE_LV), local(AS)] } },
-  { id: 'dagger', th: 'มีดสั้น', cat: 'weapon.dagger', noDefence: true, extra: { '*': [s(MELEE_LV), local(PHYS), local(AS)] } },
-  { id: 'bow', th: 'ธนู', cat: 'weapon.bow', noDefence: true, extra: { '*': [local(PHYS), local(AS), local(CRIT), s(PROJ_LV)] } },
-  { id: 'crossbow', th: 'หน้าไม้', cat: 'weapon.crossbow', noDefence: true, extra: { '*': [local(PHYS), local(AS), local(CRIT), s(PROJ_LV)] } },
+  { id: 'quiver', th: 'ซองธนู', en: 'Quiver', cat: 'armour.quiver', noDefence: true, extra: { '*': [s(PROJ_LV), s(AS), s(ATK_CRIT), s(ATK_CDMG)] } },
+  { id: 'sceptre', th: 'คทา', en: 'Sceptre', cat: 'weapon.sceptre', noDefence: true, extra: { '*': [s(MINION_LV), local(SPIRIT_PCT)] } },
+  { id: 'wand', th: 'วอนด์', en: 'Wand', cat: 'weapon.wand', noDefence: true, extra: { '*': [s(SPELL_LV), s(SPELL_DMG), s(CS), s(SPELL_CRIT)] } },
+  { id: 'staff', th: 'ไม้พลอง', en: 'Staff', cat: 'weapon.staff', noDefence: true, extra: { '*': [s(SPELL_LV), s(SPELL_DMG), s(CS), s(SPELL_CRIT)] } },
+  { id: 'twosword', th: 'ดาบสองมือ', en: 'Two-handed sword', cat: 'weapon.twosword', noDefence: true, extra: { '*': [local(PHYS), s(MELEE_LV), local(AS)] } },
+  { id: 'dagger', th: 'มีดสั้น', en: 'Dagger', cat: 'weapon.dagger', noDefence: true, extra: { '*': [s(MELEE_LV), local(PHYS), local(AS)] } },
+  { id: 'bow', th: 'ธนู', en: 'Bow', cat: 'weapon.bow', noDefence: true, extra: { '*': [local(PHYS), local(AS), local(CRIT), s(PROJ_LV)] } },
+  { id: 'crossbow', th: 'หน้าไม้', en: 'Crossbow', cat: 'weapon.crossbow', noDefence: true, extra: { '*': [local(PHYS), local(AS), local(CRIT), s(PROJ_LV)] } },
 ];
 
 /** The defence part of the sum: life builds want life, ES builds want energy shield. */
@@ -104,12 +107,13 @@ export function kitRequest(slotId: string, style: Style): ParsedRequest | null {
   return req;
 }
 
-/** Short Thai line saying what the kit searches for. */
+/** Short line saying what the kit searches for, in the page's language. */
 export function kitNote(slotId: string, style: Style): string {
   const slot = SLOTS.find((x) => x.id === slotId);
   const st = STYLES.find((x) => x[0] === style);
   if (!slot || !st) return '';
-  const must = slot.must?.length ? 'ต้องมีความเร็วเคลื่อนที่ 25%+ แล้ว' : '';
-  const who = slot.extra['*'] ? '' : ` ${st[1]}`;
-  return `ชุด${slot.th}${who}: ${must}หาผลรวมคุ้มสุดของสเตตัสที่ช่องนี้ควรมี ไอเทมที่ได้หลายตัวและค่าสูงจะผ่าน`;
+  const must = slot.must?.length ? t('ต้องมีความเร็วเคลื่อนที่ 25%+ แล้ว', 'movement speed 25%+ required, then ') : '';
+  const who = slot.extra['*'] ? '' : ` ${t(st[1], st[3])}`;
+  return t(`ชุด${slot.th}${who}: ${must}หาผลรวมคุ้มสุดของสเตตัสที่ช่องนี้ควรมี ไอเทมที่ได้หลายตัวและค่าสูงจะผ่าน`,
+    `${slot.en}${who ? ',' + who.toLowerCase() : ''} kit: ${must}best total of the stats this slot should have. Items with more of them at high rolls pass.`);
 }

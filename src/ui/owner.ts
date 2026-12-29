@@ -6,17 +6,22 @@
  * next to the code box locks the box and its buttons, so nobody types or sends a code again by
  * accident; it locks by itself once a code is accepted.
  */
+import { onLang, say, t } from '../i18n';
 import { checkCode, type CodeCheck, forget, isOwner, leaveOwner, ownerPassOk, read, write } from '../web/client';
 import { $, $in } from './dom';
 import { onLane, refresh } from './tracking';
 
-const SAY: Record<CodeCheck, string> = {
-  ok: 'เครื่องนี้ใช้ฐานของเจ้าของแล้ว กลับไปลิงก์ปกติก็ยังจำ',
-  wrong: 'รหัสไม่ตรง ลองใหม่อีกครั้ง',
-  wait: 'ใส่รหัสผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่',
-  unset: 'ยังไม่ได้ตั้ง OWNER_CODE ใน Cloudflare หรือสั้นกว่า 12 ตัว',
-  offline: 'ต่อกับเว็บไม่ได้ ลองใหม่อีกครั้ง',
+/** [Thai, English] */
+type Words = readonly [string, string];
+const SAY: Record<CodeCheck, Words> = {
+  ok: ['เครื่องนี้ใช้ฐานของเจ้าของแล้ว กลับไปลิงก์ปกติก็ยังจำ', 'This device now uses the owner\'s database, also at the normal address'],
+  wrong: ['รหัสไม่ตรง ลองใหม่อีกครั้ง', 'Wrong code. Try again.'],
+  wait: ['ใส่รหัสผิดหลายครั้ง รอ 15 นาทีแล้วลองใหม่', 'Wrong code too many times. Wait 15 minutes and try again.'],
+  unset: ['ยังไม่ได้ตั้ง OWNER_CODE ใน Cloudflare หรือสั้นกว่า 12 ตัว', 'OWNER_CODE is not set in Cloudflare, or is shorter than 12 characters'],
+  offline: ['ต่อกับเว็บไม่ได้ ลองใหม่อีกครั้ง', 'Cannot reach the site. Try again.'],
 };
+const EXPIRED: Words = ['รหัสเจ้าของใช้ไม่ได้แล้ว ใส่รหัสใหม่', 'The owner code no longer works. Enter it again.'];
+const NONE: Words = ['', ''];
 
 export const LOCK_KEY = 'poe2-owner-lock';
 /** Versions before 3.1 kept the code itself here. */
@@ -30,7 +35,7 @@ function setLock(on: boolean): void {
   $<HTMLButtonElement>('owneroff').disabled = on;
   const lock = $('ownerlock');
   lock.setAttribute('aria-pressed', String(on));
-  const label = on ? 'ปลดล็อกช่องรหัส' : 'ล็อกช่องรหัส';
+  const label = on ? t('ปลดล็อกช่องรหัส', 'Unlock the code box') : t('ล็อกช่องรหัส', 'Lock the code box');
   lock.setAttribute('aria-label', label);
   lock.setAttribute('title', label);
   lock.querySelector('use')?.setAttribute('href', on ? '#i-lock' : '#i-unlock');
@@ -42,11 +47,11 @@ export const TAP_GAP = 1000;
 let tapped = false; // brought out by taps; forgotten when the page is opened again
 
 const asked = (): boolean => tapped || location.hash === '#owner';
-function show(note?: string): void {
+function show(note?: Words): void {
   $('ownercard').classList.toggle('hidden', !asked() && !isOwner());
   $('ownersave').classList.toggle('hidden', ownerPassOk());
   $('owneroff').classList.toggle('hidden', !isOwner());
-  if (note !== undefined) $('ownernote').textContent = note;
+  if (note !== undefined) say($('ownernote'), () => t(...note));
 }
 
 async function enter(code: string, typed: boolean): Promise<void> {
@@ -62,8 +67,9 @@ export function initOwner(): void {
   if (location.pathname.replace(/\/$/, '') === '/owner') history.replaceState(null, '', '/#owner');
   tapped = false;
   setLock(locked());
-  onLane(() => { show(isOwner() && !ownerPassOk() ? 'รหัสเจ้าของใช้ไม่ได้แล้ว ใส่รหัสใหม่' : undefined); });
-  show(ownerPassOk() ? SAY.ok : isOwner() ? 'รหัสเจ้าของใช้ไม่ได้แล้ว ใส่รหัสใหม่' : '');
+  onLang(() => setLock(locked()));
+  onLane(() => { show(isOwner() && !ownerPassOk() ? EXPIRED : undefined); });
+  show(ownerPassOk() ? SAY.ok : isOwner() ? EXPIRED : NONE);
   $('ownerlock').addEventListener('click', () => setLock(!locked()));
   const arrive = (): void => {
     show();
@@ -94,7 +100,7 @@ export function initOwner(): void {
   $('owneroff').addEventListener('click', () => {
     leaveOwner();
     forget(); // what still waited was the owner's: it does not go to the public database
-    show('เลิกใช้ฐานของเจ้าของในเครื่องนี้แล้ว');
+    show(['เลิกใช้ฐานของเจ้าของในเครื่องนี้แล้ว', 'This device no longer uses the owner\'s database']);
     refresh();
   });
   const old = read(OLD_CODE_KEY);

@@ -2,7 +2,7 @@ import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 const root='/tmp/shot/site', out=process.argv[2]||'/tmp/shot/out'; fs.mkdirSync(out,{recursive:true});
-const types={'.html':'text/html','.json':'application/json','.css':'text/css','.woff2':'font/woff2'};
+const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0])==='/'?'index.html':decodeURIComponent(q.url.split('?')[0]));
  fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(8765);
 const browser=await puppeteer.launch({executablePath:await chromium.executablePath(),args:[...chromium.args,'--no-proxy-server'],headless:true});

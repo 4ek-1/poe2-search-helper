@@ -14,6 +14,7 @@
  * Words around the pasted item (price, "คุ้มค่าที่สุด", "เน้นชีวิต") are read by the normal
  * word rules: see splitItemText and ui/request.ts.
  */
+import { t } from '../i18n';
 import { findBase } from '../items/items';
 import { findRef, S, unused } from '../stats/stats';
 import type { ModType, ParsedRequest, ParsedStat } from '../types';
@@ -283,7 +284,7 @@ export function minOf(v: number): number {
 
 export interface ItemPick {
   req: ParsedRequest;
-  /** Thai summary for the status line */
+  /** Summary for the status line, in the page's language */
   note: string;
   /** rows that were switched on, with the item's own value (for weighted sums) */
   on: Array<{ stat: ParsedStat; value: number }>;
@@ -300,17 +301,17 @@ export function itemToRequest(p: PastedItem): ItemPick {
     req.type = p.name || p.base;
     if (p.gemLevel) filters['misc_filters.gem_level'] = { min: p.gemLevel };
     if (p.quality) filters['type_filters.quality'] = { min: p.quality };
-    return { req, note: `อ่านเจม ${req.type}`, on: [] };
+    return { req, note: t(`อ่านเจม ${req.type}`, `Read gem ${req.type}`), on: [] };
   }
   const uncut = (p.base || '').match(/^(Uncut \w+ Gem) \((?:Level|เลเวล) (\d+)\)$/);
   if (uncut) {
     req.type = uncut[1];
     filters['misc_filters.gem_level'] = { min: +uncut[2], max: +uncut[2] };
-    return { req, note: `อ่าน ${uncut[1]} เลเวล ${uncut[2]}`, on: [] };
+    return { req, note: t(`อ่าน ${uncut[1]} เลเวล ${uncut[2]}`, `Read ${uncut[1]}, level ${uncut[2]}`), on: [] };
   }
   if (p.rarity === 'currency' || (!cat && p.rarity === 'other')) {
     req.type = p.base || p.name;
-    return { req, note: `อ่านไอเทม ${req.type}`, on: [] };
+    return { req, note: t(`อ่านไอเทม ${req.type}`, `Read item ${req.type}`), on: [] };
   }
   if (cat) req.category = cat;
   if (p.rarity === 'unique') { req.name = p.name; req.rarity = 'unique'; }
@@ -320,7 +321,10 @@ export function itemToRequest(p: PastedItem): ItemPick {
     if (p.ilvl) req.ilvl_min = p.ilvl;
     if (p.unidentified) filters['misc_filters.identified'] = { option: 'false' };
     if (p.rarity !== 'normal') req.rarity = p.rarity;
-    if (!p.mods.length) return { req, note: `อ่านไอเทม ${p.base}: ค้นฐานเดียวกัน${p.ilvl ? ` เลเวลไอเทม ${p.ilvl}+` : ''}`, on: [] };
+    if (!p.mods.length) {
+      return { req, note: t(`อ่านไอเทม ${p.base}: ค้นฐานเดียวกัน${p.ilvl ? ` เลเวลไอเทม ${p.ilvl}+` : ''}`,
+        `Read item ${p.base}: searching the same base${p.ilvl ? `, item level ${p.ilvl}+` : ''}`), on: [] };
+    }
   }
   else req.rarity = 'nonunique';
   const tier = p.mapTier ?? +((p.base || '').match(/\((?:Tier|ระดับ) (\d+)\)/)?.[1] || 0);
@@ -407,10 +411,11 @@ export function itemToRequest(p: PastedItem): ItemPick {
     req.stats.push({ ...c.stat, off: !c.on || undefined });
   }
   const on = cands.filter((c) => c.on).map((c) => ({ stat: c.stat, value: c.value }));
-  const what = isUnique ? `ยูนิค ${p.name}` : `${p.base || 'ไอเทม'}`;
+  const what = isUnique ? t(`ยูนิค ${p.name}`, `unique ${p.name}`) : `${p.base || t('ไอเทม', 'item')}`;
   const nf = Object.keys(filters).filter((k) => k.startsWith('equipment_filters')).length;
-  note.unshift(`อ่านไอเทม ${what}: ใช้ ${n + nf} เงื่อนไข จาก ${cands.length + nf} (ที่เหลือติ๊กเพิ่มได้ในแท็บสเตตัส)`);
-  if (p.unknown.length && !isUnique && !isMap) note.push(`อ่านไม่ออก ${p.unknown.length} บรรทัด`);
+  note.unshift(t(`อ่านไอเทม ${what}: ใช้ ${n + nf} เงื่อนไข จาก ${cands.length + nf} (ที่เหลือติ๊กเพิ่มได้ในแท็บสเตตัส)`,
+    `Read ${what}: using ${n + nf} of ${cands.length + nf} conditions (tick more in the Stats tab)`));
+  if (p.unknown.length && !isUnique && !isMap) note.push(t(`อ่านไม่ออก ${p.unknown.length} บรรทัด`, `${p.unknown.length} ${p.unknown.length === 1 ? 'line' : 'lines'} not understood`));
   if (!Object.keys(filters).length) delete req.filters;
   return { req, note: note.join(' · '), on };
 }

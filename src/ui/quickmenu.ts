@@ -5,13 +5,16 @@
  * Any element with data-qmode="<mode>" opens that mode (also from other tabs).
  * Pressing the quick-search tab icon while already on it goes back to the menu.
  */
+import { onLang, t } from '../i18n';
 import { $ } from './dom';
 import { currentTab, showTab } from './tabs';
 
 export type QMode = 'type' | 'kit' | 'preset' | 'more';
-const TITLES: Record<QMode, string> = {
-  type: 'พิมพ์หรือวางไอเทม', kit: 'เริ่มจากช่องไอเทม', preset: 'ชุดสำเร็จรูป', more: 'ตัวอย่างและที่ค้นล่าสุด',
+const TITLES: Record<QMode, readonly [string, string]> = {
+  type: ['พิมพ์หรือวางไอเทม', 'Type or paste an item'], kit: ['เริ่มจากช่องไอเทม', 'Start from a gear slot'],
+  preset: ['ชุดสำเร็จรูป', 'Presets'], more: ['ตัวอย่างและที่ค้นล่าสุด', 'Examples and recent'],
 };
+const title = (m: QMode): void => { $('qtitle').textContent = t(...TITLES[m]); };
 const LIST: QMode[] = ['kit', 'preset', 'more'];
 let mode: QMode | null = null;
 
@@ -26,7 +29,7 @@ export function openMode(m: QMode): void {
   box.dataset.mode = m;
   box.classList.toggle('listmode', LIST.includes(m));
   box.querySelectorAll<HTMLElement>('.qpanel').forEach((p) => p.classList.toggle('on', (p.dataset.qp || '').split(' ').includes(m)));
-  $('qtitle').textContent = TITLES[m];
+  title(m);
   window.scrollTo({ top: 0 });
 }
 
@@ -44,6 +47,7 @@ function syncTop(): void {
 }
 
 export function initQuickMenu(): void {
+  onLang(() => { if (mode) title(mode); syncTop(); });
   syncTop();
   window.addEventListener('resize', syncTop);
   document.addEventListener('click', (ev) => {

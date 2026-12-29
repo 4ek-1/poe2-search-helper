@@ -1,7 +1,7 @@
 {
   "name": "poe2-search-helper",
   "private": true,
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "PoE2 trade search helper page (Thai/English → trade2 link)",
   "type": "module",
   "scripts": {

@@ -1,3 +1,4 @@
+import { getLang, onLang, t } from '../i18n';
 import { snap, st } from '../state';
 import { defType, label, S, search, types } from '../stats/stats';
 import { $, $in, esc } from './dom';
@@ -15,9 +16,9 @@ function show(): void {
   b.innerHTML = sugI.length
     ? sugI.map((i) => {
       const e = S[i];
-      return `<button data-s="${i}" role="option">${esc(label(e))}${types(e).includes('p') ? '<span class="tag">pseudo</span>' : ''}${e.h ? `<small>${esc(e.h)}</small>` : ''}</button>`;
+      return `<button data-s="${i}" role="option">${esc(label(e))}${types(e).includes('p') ? '<span class="tag">pseudo</span>' : ''}${e.h && getLang() === 'th' ? `<small>${esc(e.h)}</small>` : ''}</button>`;
     }).join('')
-    : '<div class="empty" style="padding:10px 12px">ไม่พบสเตตัสนี้ ลองคำอื่น</div>';
+    : `<div class="empty" style="padding:10px 12px">${t('ไม่พบสเตตัสนี้ ลองคำอื่น', 'No such stat. Try other words.')}</div>`;
   b.style.display = 'block';
 }
 
@@ -35,6 +36,7 @@ function pick(i: number): void {
 
 /** Stat search box with suggestions (section 2). Arrow keys, Enter, Escape. */
 export function initSuggest(): void {
+  onLang(() => { if ($('sug').style.display === 'block') show(); });
   $('q').addEventListener('input', show);
   $('q').addEventListener('keydown', (ev) => {
     const bs = [...$('sug').querySelectorAll<HTMLButtonElement>('button')];

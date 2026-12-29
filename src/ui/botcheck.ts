@@ -4,6 +4,7 @@
  * while (web/worker.ts PASS_MS). Only when it needs a tick does it come up above the bottom bar.
  * Not passed, blocked or offline: searching works all the same and nothing is sent.
  */
+import { getLang } from '../i18n';
 import { getPass, pass, siteKey } from '../web/client';
 import { $ } from './dom';
 
@@ -65,7 +66,7 @@ async function run(): Promise<Checked> {
   const done = await new Promise<Checked>((end) => {
     stop = () => end('no');
     id = window.turnstile!.render($('botwidget'), {
-      sitekey: key, theme: 'dark', language: 'th',
+      sitekey: key, theme: 'dark', language: getLang(),
       callback: (token: string) => { void getPass(token).then((ok) => end(ok ? 'ok' : 'no')); },
       'before-interactive-callback': () => ask(true),
       // true = handled here, nothing in the console; the page goes on without the log

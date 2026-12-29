@@ -1,4 +1,5 @@
 import { CAT_IDS, GROUP_IDS, TYPE_NAME } from '../config';
+import { getLang } from '../i18n';
 import { S, search, types } from '../stats/stats';
 import { FILTER_DEFS } from '../trade/filterDefs';
 import type { ModType, ParsedRequest, ParsedStat } from '../types';
@@ -39,7 +40,7 @@ Then answer with ONLY one JSON object, no prose:
  "stats": [STAT, ...],
  "groups": [{"type": one of [${GROUP_IDS.join(', ')}], "min": number|null, "max": number|null, "stats": [STAT, ...]}],
  "filters": {"<key>": {"min": number|null, "max": number|null, "option": string|null}},
- "note_th": "one short Thai sentence about anything you could not map, or empty"}
+ "note_th": "one short ${getLang() === 'en' ? 'English' : 'Thai'} sentence about anything you could not map, or empty"}
 where STAT = {"key": number from search_stats, "type": "pseudo"|"explicit"|"implicit"|"rune"|"enchant"|"desecrated"|"fractured", "min": number|null, "max": number|null, "weight": number|null}.
 "stats" is the main group: every stat in it must match. Use "groups" only when the request needs it:
 - count: "at least N of these" (e.g. "3 of 4 resistances 20+ each" = count group min 3, each stat min 20).

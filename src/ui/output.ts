@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { buildQuery, buildUrl } from '../trade/query';
 import { st } from '../state';
 import { $ } from './dom';
@@ -34,9 +35,9 @@ export function initCopy(): void {
       r.selectNodeContents($('url'));
       const s = getSelection();
       s?.removeAllRanges(); s?.addRange(r);
-      toast('คัดลอกเองไม่ได้ เลือกลิงก์ไว้ให้แล้ว กดค้างเพื่อคัดลอก');
+      toast(t('คัดลอกเองไม่ได้ เลือกลิงก์ไว้ให้แล้ว กดค้างเพื่อคัดลอก', 'Could not copy. The link is selected: press and hold to copy it.'));
     };
-    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(u).then(() => toast('คัดลอกลิงก์แล้ว'), selectIt);
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(u).then(() => toast(t('คัดลอกลิงก์แล้ว', 'Link copied')), selectIt);
     else selectIt();
   };
 }

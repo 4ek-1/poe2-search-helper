@@ -3,6 +3,7 @@
  * after "no". It shows where answers are saved: to everybody on the website, to the owner on the
  * claude.ai page (../log.ts).
  */
+import { say, t } from '../i18n';
 import { logEnd, logEntry, logFeedback, logOn, logOpen, onLog, initLog } from '../log';
 import { st } from '../state';
 import { buildQuery } from '../trade/query';
@@ -14,7 +15,8 @@ function show(): void {
   $('fbmore').classList.toggle('hidden', !e || e.found !== 'no' || !!e.why);
   $('fbask').classList.toggle('hidden', !!e?.found);
   $('fbdone').classList.toggle('hidden', !e?.found);
-  $('fbdone').textContent = e?.found === 'no' && !e.why ? 'จดไว้แล้ว ว่ายังไม่เจอ' : 'จดไว้แล้ว ขอบคุณ';
+  const bare = e?.found === 'no' && !e.why;
+  say($('fbdone'), () => (bare ? t('จดไว้แล้ว ว่ายังไม่เจอ', 'Noted: not found yet') : t('จดไว้แล้ว ขอบคุณ', 'Noted, thank you')));
 }
 
 function send(): void {

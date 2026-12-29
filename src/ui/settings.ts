@@ -1,4 +1,5 @@
 import { CATS, LEAGUES } from '../config';
+import { onLang, t } from '../i18n';
 import { save, snap, st } from '../state';
 import type { AppState } from '../types';
 import { $, $in, $sel, esc } from './dom';
@@ -9,10 +10,16 @@ import { syncReader } from './reader';
 const FIELDS = ['status', 'cat', 'rarity', 'cur', 'pmin', 'pmax', 'ilvl', 'iname', 'itype'] as const;
 const CUSTOM = '__c';
 
+/** The two menus whose words come from config.ts. */
+function fillMenus(): void {
+  $('league').innerHTML = LEAGUES.map((l) => `<option>${esc(l)}</option>`).join('') + `<option value="${CUSTOM}">${t('ลีกอื่น...', 'Other league...')}</option>`;
+  $('cat').innerHTML = CATS.map(([v, th, en]) => `<option value="${v}">${esc(t(th, en))}</option>`).join('');
+}
+
 /** Fill the league and category menus from config.ts. */
 export function initSettings(): void {
-  $('league').innerHTML = LEAGUES.map((l) => `<option>${esc(l)}</option>`).join('') + `<option value="${CUSTOM}">ลีกอื่น...</option>`;
-  $('cat').innerHTML = CATS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+  fillMenus();
+  onLang(() => { fillMenus(); syncSettings(); });
 
   for (const id of [...FIELDS, 'lgcustom'] as const) {
     $(id).addEventListener('input', () => {
