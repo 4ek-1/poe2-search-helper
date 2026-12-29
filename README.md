@@ -45,7 +45,7 @@
   <a href="#dev"><img src="docs/readme/btn-dev.png" height="40" alt="รับงานต่อ"></a>
 </p>
 
-ทำมาให้ใช้บนมือถือ เปิดบนคอมก็ได้ ไม่ต้องสมัคร ไม่ต้องติดตั้ง
+ทำมาให้ใช้บนมือถือ เปิดบนคอมก็ได้ ไม่ต้องสมัคร ไม่ต้องติดตั้ง หน้าเว็บมีทั้งภาษาไทยและอังกฤษ
 
 ### <img src="docs/readme/ico-how.png" width="32" align="top" alt=""> วิธีใช้
 
@@ -68,6 +68,7 @@
 - **เริ่มจากช่องไอเทม:** เลือกสไตล์บิลด์ 6 แบบ แล้วกดช่องที่อยากหา มี 17 ช่อง ([ชุดทั้งหมด](docs/kits.md))
 - **กุญแจและของลงดัน:** บาร์ย่า อัลติเมทั่ม บรีชสโตน แท็บเล็ต เรลิค และอีกหลายอย่าง ([รายชื่อ](docs/parser-rules.md))
 - **แก้ละเอียดเอง:** เพิ่มสเตตัสเป็นกลุ่ม และตั้งฟิลเตอร์ราคา เลเวล DPS ผู้ขาย ลีก ได้ครบในแท็บด้านล่าง
+- **เปลี่ยนภาษาหน้าเว็บ:** แท็บ **ตั้งค่า** > **ภาษา / Language** เลือกไทยหรือ English เปลี่ยนทันทีและจำไว้ในเครื่อง ช่องพิมพ์รับทั้งสองภาษาเสมอ
 
 ### <img src="docs/readme/ico-know.png" width="32" align="top" alt=""> ควรรู้
 
@@ -98,7 +99,7 @@
 ```
 npm install
 npm run check        # typecheck + เทสต์ทั้งหมด + build รันก่อนส่งงานทุกครั้ง
-npm run build        # สร้างหน้าเว็บลง dist/
+npm run build        # สร้างหน้าเว็บลง dist/ และหน้า claude.ai ลง dist-artifact/
 npm run watch        # build ใหม่อัตโนมัติ
 npm test             # เทสต์อย่างเดียว
 ```
@@ -115,6 +116,7 @@ src/
   main.ts              จุดเริ่ม ผูกทุกส่วนเข้าด้วยกัน
   config.ts            ลีก ประเภทไอเทม ตัวอย่างคำค้น              (แก้บ่อย)
   presets.ts, kits.ts  ชุดสำเร็จรูป และชุดตามช่องไอเทม × สไตล์บิลด์
+  i18n.ts              สลับไทย / อังกฤษ ทุกคำบนหน้าต้องมีคู่กัน
   types.ts, state.ts   ชนิดข้อมูลกลาง และสถานะของหน้า
   log.ts               บันทึกการค้นหา
   items/               ชื่อยูนิค ฐาน เคอเรนซี เจม และชื่อไทยของกุญแจ
@@ -183,13 +185,26 @@ memory/                ความจำของโปรเจกต์: ถ�
   <a href="#dev-en"><img src="docs/readme/btn-dev-en.png" height="40" alt="Develop"></a>
 </p>
 
-Made for phones, and it works on a computer too. No sign-up, nothing to install. The site's menus are in Thai, but you can type your search in English.
+Made for phones, and it works on a computer too. No sign-up, nothing to install.
+
+**The site opens in Thai.** To switch it, tap the last tab at the bottom, **ตั้งค่า** (the gear), then **English** under **ภาษา / Language**. It changes at once and your device remembers it.
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/readme/phones-small-en.png">
+    <img src="docs/readme/phones-en.png" width="100%" alt="Four phone screens in English: switch the language in Settings, pick a way to search, type it, check it">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://poe2-search-helper.pages.dev"><img src="docs/readme/computer-en.png" width="90%" alt="The site in English on a computer: typing a search"></a>
+</p>
 
 ### <img src="docs/readme/ico-how.png" width="32" align="top" alt=""> How to use it
 
-1. Open **[poe2-search-helper.pages.dev](https://poe2-search-helper.pages.dev)** and tap the first card, **พิมพ์หรือวางไอเทม** (type or paste an item).
-2. Type what you want, or copy an item in the game with `Ctrl+C` and paste it. Then tap **ค้นหา** (search).
-3. Check the conditions it found and change any of them. Then tap **เปิดเว็บเทรด** (open the trade site).
+1. Open **[poe2-search-helper.pages.dev](https://poe2-search-helper.pages.dev)** and switch it to English as above. Then tap the first card, **Type or paste an item**.
+2. Type what you want, or copy an item in the game with `Ctrl+C` and paste it. Then tap **Search**.
+3. Check the conditions it found and change any of them. Then tap **Open trade site**.
 
 | Type this | Get this |
 |---|---|
@@ -199,18 +214,19 @@ Made for phones, and it works on a computer too. No sign-up, nothing to install.
 
 ### <img src="docs/readme/ico-can.png" width="32" align="top" alt=""> What it does
 
-- **Plain words:** Thai, English, short forms and common typos, such as `allres` or `ias` ([words it knows](docs/parser-rules.md))
+- **Plain words:** English, Thai, short forms and common typos, such as `allres` or `ias` ([words it knows](docs/parser-rules.md))
 - **Items from the game:** it picks up to 5 stats that matter and sets each minimum to 90% of your item's value ([how](docs/item-paste.md))
 - **Best value:** type `best value` and it scores the combined stats for you ([the maths](docs/best-value.md))
 - **Item slots:** choose one of 6 build styles, then one of 17 slots ([all sets](docs/kits.md))
 - **Keys and endgame items:** Barya, Ultimatum, Breachstone, Tablet, Relic and more ([list](docs/parser-rules.md))
 - **Fine tuning:** stat groups, price, level, DPS, seller and league are all in the tabs at the bottom
+- **Two languages:** the menus come in Thai or English, and the search box always takes both
 
 ### <img src="docs/readme/ico-know.png" width="32" align="top" alt=""> Good to know
 
 - **Sorting by total:** a link can't do it. On the trade site, tap **Sum** under any item.
-- **What is stored:** the site records your search text, the conditions it found and whether you found the item, to improve the helper. You can turn this off on your first visit or in the settings tab ([details, in Thai](docs/web.md)).
-- **Something wrong or missing?** Send a message from the **ตั้งค่า** (settings) tab.
+- **What is stored:** the site records your search text, the conditions it found and whether you found the item, to improve the helper. You can turn this off on your first visit or in the **Settings** tab ([details, in Thai](docs/web.md)).
+- **Something wrong or missing?** Send a message from the **Settings** tab.
 
 <a id="dev-en"></a>
 
@@ -235,7 +251,7 @@ Needs Node.js 22 or later. Python 3 is only for rebuilding data or pictures.
 ```
 npm install
 npm run check        # typecheck, all tests and build: run before every change goes out
-npm run build        # writes the page to dist/
+npm run build        # writes the site to dist/ and the claude.ai page to dist-artifact/
 npm run watch        # rebuilds on save
 npm test             # tests only
 ```
@@ -247,7 +263,7 @@ To view it: `python3 -m http.server -d dist`, then open http://localhost:8000. O
 <details>
 <summary><b>Making a change</b></summary>
 
-1. Change the code and add a test in `tests/`.
+1. Change the code and add a test in `tests/`. Every word on the page needs both Thai and English.
 2. `npm run check` must pass.
 3. Update the README, the matching file in `docs/`, `memory/log.md` and `memory/index.md`.
 4. Add an entry at the top of `CHANGELOG.md` and raise `version` in `package.json`.

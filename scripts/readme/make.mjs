@@ -32,7 +32,7 @@ const ringed = (svg, n = 6) => svg.replace(/(<radialGradient id='\w+'>)(.*?)<\/r
   return open + Array.from({ length: n }, (_, i) => { const [c, q] = at((i + 0.5) / n), s = `stop-color='${c}' stop-opacity='${q}'/>`; return `<stop offset='${i / n}' ${s}<stop offset='${(i + 1) / n}' ${s}`; }).join('') + '</radialGradient>';
 });
 
-const types = { '.html': 'text/html', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.json': 'application/json', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png' };
 const srv = http.createServer((q, s) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   const f = u.startsWith('/tmp-readme/') ? path.join(tmp, path.basename(u)) : u === '/stone-pixel.woff' ? path.join(root, 'src/assets/stone-pixel.woff') : path.join(SHOT, 'site', u === '/' ? 'index.html' : path.basename(u));
@@ -45,34 +45,42 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- 1. real screens of the built page ----------
 const VW = 390, VH = 844, DW = 1200, DH = 675;
-async function screens() {
-  const p = await browser.newPage();
-  await p.setViewport({ width: VW, height: VH, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  p.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
-  await p.goto(URL0, { waitUntil: 'networkidle0' }); await wait(600);
-  const tap = async (s) => { await p.click(s); await wait(350); };
-  const shot = async (n) => { await p.evaluate(() => document.activeElement?.blur()); await p.mouse.move(1, 1); await wait(200); await p.screenshot({ path: path.join(tmp, n + '.png') }); };
-  const top = (sel, gap) => p.evaluate((s, g) => { const e = document.querySelector(s); scrollTo(0, e.getBoundingClientRect().top + scrollY - g); }, sel, gap);
-  await tap('#firstoff'); // no test search is ever sent
-  await shot('s-menu');
-  await tap('[data-qmode="type"]');
-  await p.type('#req', 'แหวน แรร์ ชีวิต 60 ต้านธาตุรวม 70 ไม่เกิน 5 ex'); await tap('#parse');
-  await shot('s-type');
-  await top('.sum', 144); await wait(200); await shot('s-sum');
-  await p.evaluate(() => scrollTo(0, 0)); await tap('#qback'); await tap('[data-qmode="kit"]');
-  await top('#slots', 144); await wait(200); await shot('s-slots');
-  await p.close();
+// one of the page's own examples in each language
+const ASK = { th: 'แหวน แรร์ ชีวิต 60 ต้านธาตุรวม 70 ไม่เกิน 5 ex', en: 'rare ring life 60 ele res 70 under 5 ex' };
+/** Phone and computer screens in one language; names end in -en for English. */
+async function screens(lang) {
+  const end = lang === 'en' ? '-en' : '';
+  const visit = async (view) => {
+    const p = await browser.newPage(); await p.setViewport({ deviceScaleFactor: 2, ...view });
+    p.on('pageerror', (e) => console.log('PAGE ERROR', e.message));
+    await p.goto(URL0, { waitUntil: 'networkidle0' });
+    await p.evaluate(() => localStorage.clear()); await p.reload({ waitUntil: 'networkidle0' }); await wait(600);
+    const tap = async (s) => { await p.click(s); await wait(300); };
+    const shot = async (n) => { await p.evaluate(() => document.activeElement?.blur()); await p.mouse.move(1, 300); await wait(200); await p.screenshot({ path: path.join(tmp, n + end + '.png') }); };
+    const top = async (sel, gap) => { await p.evaluate((s, g) => { const e = document.querySelector(s); scrollTo(0, e.getBoundingClientRect().top + scrollY - g); }, sel, gap); await wait(200); };
+    await tap('#firstoff'); // no test search is ever sent
+    if (lang === 'en') {
+      await tap('.tabs [data-tab="set"]'); await tap('#lang [data-lang="en"]');
+      if (view.isMobile) { await p.evaluate(() => scrollTo(0, 0)); await wait(200); await shot('s-lang'); }
+      await tap('.tabs [data-tab="quick"]'); await p.evaluate(() => scrollTo(0, 0));
+    }
+    return { p, tap, shot, top };
+  };
+  const phone = async () => {
+    const { p, tap, shot, top } = await visit({ width: VW, height: VH, isMobile: true, hasTouch: true });
+    await shot('s-menu');
+    await tap('[data-qmode="type"]'); await p.type('#req', ASK[lang]); await tap('#parse'); await shot('s-type');
+    await top('.sum', 144); await shot('s-sum');
+    await p.evaluate(() => scrollTo(0, 0)); await tap('#qback'); await tap('[data-qmode="kit"]');
+    await top('#slots', 144); await shot('s-slots'); await p.close();
+  };
   // the same page in a computer browser, 16:9
-  const d = await browser.newPage();
-  await d.setViewport({ width: DW, height: DH, deviceScaleFactor: 2 });
-  await d.goto(URL0, { waitUntil: 'networkidle0' }); await wait(600);
-  const snap = async (n) => { await d.evaluate(() => document.activeElement?.blur()); await d.mouse.move(1, 300); await wait(200); await d.screenshot({ path: path.join(tmp, n + '.png') }); };
-  if (await d.$('#firstoff')) await d.evaluate(() => { const b = document.querySelector('#firstoff'); if (b.getClientRects().length) b.click(); });
-  await wait(300); await snap('d-menu');
-  await d.click('[data-qmode="type"]'); await wait(300);
-  await d.type('#req', 'แหวน แรร์ ชีวิต 60 ต้านธาตุรวม 70 ไม่เกิน 5 ex'); await d.click('#parse'); await wait(400);
-  await snap('d-type');
-  await d.close();
+  const computer = async () => {
+    const { p, tap, shot } = await visit({ width: DW, height: DH });
+    await shot('d-menu');
+    await tap('[data-qmode="type"]'); await p.type('#req', ASK[lang]); await tap('#parse'); await shot('d-type'); await p.close();
+  };
+  await phone(); await computer();
 }
 
 // ---------- 2. shared look ----------
@@ -161,19 +169,21 @@ async function banner(name, [w, h, body], dpr) {
   execFileSync('python3', ['-I', path.join(here, 'apng.py'), dir, path.join(outDir, name + '.png'), String(FPS)], { stdio: 'inherit' });
 }
 
-// ---------- 4. the site on a computer, and four phones; captions in both languages ----------
+// ---------- 4. the site on a computer, and four phones ----------
+// Thai screens for the top of the page (captions in both languages), English screens for the English half
 const SHOTS = [['s-menu', 'เลือกวิธีค้นหา', 'Pick a way'], ['s-type', 'พิมพ์หาไอเทม', 'Type it'], ['s-sum', 'ดูก่อนเปิด', 'Check it'], ['s-slots', 'เลือกจากช่อง', 'Pick a slot']];
-const caption = (x, y, w, th, en) => `<div style="position:absolute;left:${x}px;width:${w}px;top:${y}px;text-align:center"><span class=plate style="display:inline-block;font-size:28px;line-height:1.15;padding:9px 18px 7px">${th}<br><span style="font-size:21px;color:#5d4a22">${en}</span></span></div>`;
-async function phones(name, cols) {
-  const pw = 252, ph = Math.round((pw - 12) * VH / VW) + 12, cw = pw + 48, ch = ph + 130, W = cw * cols, H = ch * Math.ceil(4 / cols);
-  const body = SHOTS.map(([n, th, en], i) => { const x = (i % cols) * cw + 24, y = Math.floor(i / cols) * ch + 16;
+const SHOTS_EN = [['s-lang-en', 'Switch to English'], ['s-menu-en', 'Pick a way'], ['s-type-en', 'Type it'], ['s-sum-en', 'Check it']];
+const caption = (x, y, w, th, en) => `<div style="position:absolute;left:${x}px;width:${w}px;top:${y}px;text-align:center"><span class=plate style="display:inline-block;font-size:28px;line-height:1.15;padding:9px 18px 7px">${th}${en ? `<br><span style="font-size:21px;color:#5d4a22">${en}</span>` : ''}</span></div>`;
+async function phones(name, cols, shots = SHOTS) {
+  const pw = 252, ph = Math.round((pw - 12) * VH / VW) + 12, cw = pw + 48, ch = ph + (shots[0][2] ? 130 : 104), W = cw * cols, H = ch * Math.ceil(4 / cols);
+  const body = shots.map(([n, th, en], i) => { const x = (i % cols) * cw + 24, y = Math.floor(i / cols) * ch + 16;
     return phone(n, x, y, pw) + caption(x - 24, y + ph + 24, cw, th, en); }).join('');
   const p = await open(W, H, 1.5, body);
   await p.screenshot({ path: path.join(outDir, name + '.png'), omitBackground: true }); await p.close();
 }
-async function computer() {
-  const W = 1064, w = 1000, h = Math.round((w - 8) * DH / DW) + 44, p = await open(W, h + 140, 1.5, windowed('d-type', 28, 16, w, 36) + caption(0, h + 38, W, 'บนคอม', 'On a computer'));
-  await p.screenshot({ path: path.join(outDir, 'computer.png'), omitBackground: true }); await p.close();
+async function computer(name, screen, th, en) {
+  const W = 1064, w = 1000, h = Math.round((w - 8) * DH / DW) + 44, p = await open(W, h + (en ? 140 : 114), 1.5, windowed(screen, 28, 16, w, 36) + caption(0, h + 38, W, th, en));
+  await p.screenshot({ path: path.join(outDir, name + '.png'), omitBackground: true }); await p.close();
 }
 /** Still picture for the repository's link card (Settings > Social preview): 1280x640, under 1 MB. */
 async function social() {
@@ -201,10 +211,13 @@ async function bits() {
   await piece('divider', 216, 12, `<svg style="left:0;top:1px;width:216px;height:9px" viewBox="0 0 216 9" shape-rendering="crispEdges">${d}</svg>`);
 }
 
-if (want('screens') || !fs.existsSync(path.join(tmp, 's-menu.png'))) await screens();
+if (want('screens') || !fs.existsSync(path.join(tmp, 's-menu-en.png'))) { await screens('th'); await screens('en'); }
 if (want('banner')) await banner('banner', wide(), 1.5);
 if (want('banner-phone')) await banner('banner-phone', tall(), 1);
-if (want('phones')) { await phones('phones', 4); await phones('phones-small', 2); await computer(); }
+if (want('phones')) {
+  await phones('phones', 4); await phones('phones-small', 2); await computer('computer', 'd-type', 'บนคอม', 'On a computer');
+  await phones('phones-en', 4, SHOTS_EN); await phones('phones-small-en', 2, SHOTS_EN); await computer('computer-en', 'd-type-en', 'On a computer');
+}
 if (want('social')) await social();
 if (want('bits')) await bits();
 await browser.close(); srv.close(); fs.rmSync(path.join(tmp, `p${process.pid}.html`), { force: true });
