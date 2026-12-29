@@ -1,7 +1,8 @@
 /**
- * Website only: makes one device the owner's. The card shows when the site is opened with #owner
- * (or /owner) and on a device that already is the owner's; other visitors never see it. The code is
- * typed once and traded for a pass that this device keeps, also at the normal address. A padlock
+ * Website only: makes one device the owner's. The card shows after five quick taps on the version
+ * number at the foot of settings, when the site is opened with #owner (or /owner), and on a device
+ * that already is the owner's; other visitors are shown nothing. That only keeps the page tidy, the
+ * code is what protects the owner's database. The code is typed once and traded for a pass that this device keeps, also at the normal address. A padlock
  * next to the code box locks the box and its buttons, so nobody types or sends a code again by
  * accident; it locks by itself once a code is accepted.
  */
@@ -35,7 +36,12 @@ function setLock(on: boolean): void {
   lock.querySelector('use')?.setAttribute('href', on ? '#i-lock' : '#i-unlock');
 }
 
-const asked = (): boolean => location.hash === '#owner';
+/** Taps on the version number that bring the card out, each at most TAP_GAP ms after the one before. */
+export const TAPS = 5;
+export const TAP_GAP = 1000;
+let tapped = false; // brought out by taps; forgotten when the page is opened again
+
+const asked = (): boolean => tapped || location.hash === '#owner';
 function show(note?: string): void {
   $('ownercard').classList.toggle('hidden', !asked() && !isOwner());
   $('ownersave').classList.toggle('hidden', ownerPassOk());
@@ -54,6 +60,7 @@ async function enter(code: string, typed: boolean): Promise<void> {
 export function initOwner(): void {
   // poe2-search-helper.pages.dev/owner is the same page
   if (location.pathname.replace(/\/$/, '') === '/owner') history.replaceState(null, '', '/#owner');
+  tapped = false;
   setLock(locked());
   onLane(() => { show(isOwner() && !ownerPassOk() ? 'รหัสเจ้าของใช้ไม่ได้แล้ว ใส่รหัสใหม่' : undefined); });
   show(ownerPassOk() ? SAY.ok : isOwner() ? 'รหัสเจ้าของใช้ไม่ได้แล้ว ใส่รหัสใหม่' : '');
@@ -65,6 +72,17 @@ export function initOwner(): void {
     $('ownercard').scrollIntoView({ block: 'center' });
     if (!isOwner() && !locked()) $in('ownercode').focus();
   };
+  let taps = 0;
+  let last = 0;
+  $('appver').addEventListener('click', () => {
+    const now = Date.now();
+    taps = now - last > TAP_GAP ? 1 : taps + 1;
+    last = now;
+    if (taps < TAPS) return;
+    taps = 0;
+    tapped = true;
+    arrive();
+  });
   const send = (): void => {
     const code = $in('ownercode').value.trim();
     if (!code || locked()) return;

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { logEnd, logEntry, logFeedback, logOn, logOpen, logSearch, useSink } from '../src/log';
 import { initContact } from '../src/ui/contact';
-import { initOwner, LOCK_KEY, OLD_CODE_KEY } from '../src/ui/owner';
+import { initOwner, LOCK_KEY, OLD_CODE_KEY, TAP_GAP, TAPS } from '../src/ui/owner';
 import { noBot, scriptOnly } from '../src/ui/reader';
 import { initTracking, OFF_KEY, SEEN_KEY } from '../src/ui/tracking';
 import { flush, forget, MAX_PENDING, OWNER_KEY, PASS_KEY, PENDING_KEY, pending, webSink } from '../src/web/client';
@@ -470,6 +470,33 @@ test('the owner: code at #owner once, then the normal address goes to the owner 
   useSink(null); forget();
 });
 
+test('five quick taps on the version number bring out the code box; fewer or slow ones do nothing', async (t) => {
+  const { env, own } = makeEnv();
+  const { el, store, loc, shown } = fakePage();
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const tap = (n: number, gap: number) => { for (let i = 0; i < n; i++) { now += gap; el('appver').fire(); } };
+  await withFetch(site(env), async () => {
+    start(); await settle();
+    tap(TAPS - 1, 200);
+    assert.equal(shown('ownercard'), false);
+    tap(TAPS * 2, TAP_GAP + 1); // slow ones never add up
+    assert.equal(shown('ownercard'), false);
+    now += TAP_GAP + 1;
+    tap(TAPS, 200);
+    assert.ok(shown('ownercard'));
+    assert.equal(loc.hash, ''); // the same page, the address stays
+    el('ownercode').value = CODE; el('ownersave').fire(); await settle();
+    assert.ok(store.has(OWNER_KEY));
+    logSearch({ src: 'typed', text: 'x', q: '{}' }); logFeedback('yes'); await settle();
+    assert.equal(own.count(), 1);
+  });
+  useSink(null); forget();
+  const again = fakePage(); // opened again on a visitor's device: hidden again
+  await withFetch(site(env), async () => { start(); await settle(); assert.equal(again.shown('ownercard'), false); });
+  useSink(null);
+});
+
 test('/owner is the same as #owner, and a code saved by an older version is traded and removed', async () => {
   const { env, own } = makeEnv();
   const { store, loc, shown } = fakePage({ [OLD_CODE_KEY]: CODE });
@@ -616,7 +643,7 @@ test('on the website the bot is never missed, and the page has every element the
     for (const [, el] of ui.matchAll(/(?:\$(?:in)?(?:<\w+>)?|show)\('([a-z]+)'[,)]/g)) assert.ok(page.includes(`id="${el}"`), `${file}: ${el}`);
   }
   assert.ok(page.includes('id="readercard"'));
-  assert.match(page, /class="card hidden" id="ownercard"/); // hidden until #owner
+  assert.match(page, /class="card hidden" id="ownercard"/); // hidden until the taps or #owner
   assert.match(page, /id="lognote">[^<]*อย่าพิมพ์ข้อมูลส่วนตัว/);
   assert.ok(page.includes("This product isn't affiliated with or endorsed by Grinding Gear Games in any way."));
 });

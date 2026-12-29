@@ -183,6 +183,12 @@
 <button type="button" id="contactsend" class="wide">ส่งฟีดแบ็ก</button>
 <p class="note" id="contactnote" role="status">ไม่ต้องใส่ชื่อหรือข้อมูลส่วนตัว</p>
 </div>
+<div class="card">
+<h3><svg class="ico"><use href="#i-open"/></svg>ลิงก์ค้นหา</h3>
+<div class="out" id="url"></div>
+<details><summary>ดู JSON ที่ส่งไปเว็บเทรด</summary><pre id="json"></pre></details>
+<p class="note">ลิงก์เปิดหน้าค้นหาของ pathofexile.com/trade2 แล้วแสดงผลทันที เรียงราคาถูกสุดก่อน ถ้าเว็บแจ้งว่าค้นหาไม่ได้ ให้ลองลดจำนวนสเตตัสหรือเปลี่ยนชนิดม็อด รายการสเตตัสอัปเดตล่าสุดเดือนธันวาคม 2026</p>
+</div>
 <div class="card hidden" id="ownercard">
 <h3><svg class="ico"><use href="#i-lock"/></svg>เครื่องของเจ้าของ</h3>
 <label for="ownercode">รหัสเจ้าของ</label>
@@ -191,13 +197,7 @@
 <button type="button" id="owneroff" class="wide hidden">เลิกใช้ฐานของเจ้าของในเครื่องนี้</button>
 <p class="note" id="ownernote" role="status"></p>
 </div>
-<div class="card">
-<h3><svg class="ico"><use href="#i-open"/></svg>ลิงก์ค้นหา</h3>
-<div class="out" id="url"></div>
-<details><summary>ดู JSON ที่ส่งไปเว็บเทรด</summary><pre id="json"></pre></details>
-<p class="note">ลิงก์เปิดหน้าค้นหาของ pathofexile.com/trade2 แล้วแสดงผลทันที เรียงราคาถูกสุดก่อน ถ้าเว็บแจ้งว่าค้นหาไม่ได้ ให้ลองลดจำนวนสเตตัสหรือเปลี่ยนชนิดม็อด รายการสเตตัสอัปเดตล่าสุดเดือนธันวาคม 2026</p>
-</div>
-<p class="appver">เวอร์ชัน <!-- @VERSION --></p>
+<p class="appver" id="appver">เวอร์ชัน <!-- @VERSION --></p>
 </section>
 
 <div class="botbox hidden" id="botbox"><p class="note">เช็กว่าไม่ใช่บอท ครั้งเดียวแล้วจำเครื่องไว้ ไม่ผ่านก็ยังค้นหาได้</p><div id="botwidget"></div><button type="button" class="linkbtn" id="botlater">ไว้ก่อน</button></div>
